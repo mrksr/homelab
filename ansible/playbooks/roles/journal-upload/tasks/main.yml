@@ -1,0 +1,36 @@
+# Ships the systemd journal to VictoriaLogs (stacks/victorialogs).
+- name: Skip hosts without systemd-journal-upload support
+  ansible.builtin.meta: end_host
+  when: ansible_facts.os_family not in ["Debian", "Archlinux"]
+
+- name: Install systemd-journal-remote
+  ansible.builtin.apt:
+    name: systemd-journal-remote
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+  when: ansible_facts.os_family == "Debian"
+
+- name: Create the journal-upload drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journal-upload.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Point systemd-journal-upload at VictoriaLogs
+  ansible.builtin.copy:
+    dest: /etc/systemd/journal-upload.conf.d/victorialogs.conf
+    content: |
+      [Upload]
+      URL={{ journal_upload_url }}
+    mode: "0644"
+  notify: Restart systemd-journal-upload
+
+- name: Apply a changed upload URL before starting
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable systemd-journal-upload
+  ansible.builtin.systemd_service:
+    name: systemd-journal-upload
+    enabled: true
+    state: started

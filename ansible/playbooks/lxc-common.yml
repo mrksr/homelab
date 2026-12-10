@@ -31,3 +31,11 @@
   gather_facts: false
   roles:
     - interactive-environment
+
+- name: Ship the journal to VictoriaLogs
+  hosts:
+    - proxmox_home_all_lxc
+    - proxmox_zfix_all_lxc
+  gather_facts: true
+  roles:
+    - journal-upload

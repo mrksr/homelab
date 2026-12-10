@@ -36,3 +36,9 @@
   roles:
     - apt-clean-cronjob
     - pct-fstrim
+
+- name: Ship the journal to VictoriaLogs
+  hosts:
+    - home_nodes
+  roles:
+    - journal-upload

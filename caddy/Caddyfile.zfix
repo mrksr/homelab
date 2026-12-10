@@ -363,6 +363,10 @@ tandoor.zfix.org {
 	import simple tandoor.zfix:8002
 }
 
+tube.zfix.org {
+	import simple komodo.zfix:3011
+}
+
 wantflix.zfix.org {
 	import simple jellyseerr.internal:5055
 }

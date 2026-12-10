@@ -1,5 +1,6 @@
 # Komodo stack: TubeHaus (https://github.com/biolend83/tubehaus), a private YouTube front end, at tube.zfix.org.
-# Shaped after upstream's deploy/docker-compose.home.yml: prebuilt images, no WARP, no extra capabilities.
+# Shaped after upstream's deploy/docker-compose.home.yml (prebuilt images), plus Cloudflare WARP from upstream's
+# docker-compose.yml: YouTube bot-checks the zfix address without it. WARP needs /dev/net/tun in LXC 103 (dev0).
 # Caddy on caddy-zfix proxies tube.zfix.org to komodo.zfix:3011. Set TUBEHAUS_OIDC_CLIENT_SECRET in the stack's
 # environment (see config.example.env). Images follow :latest, so every Komodo deploy pulls the newest release.
 services:
@@ -16,9 +17,9 @@ services:
   tubehaus:
     image: ghcr.io/biolend83/tubehaus:latest
     init: true
+    cap_add: [NET_ADMIN]       # WARP sets up its own routing, inside this container only
     restart: unless-stopped
     environment:
-      HT_WARP: "0"
       HT_PUBLIC_URL: https://tube.zfix.org
       TUBEHAUS_AUTH: accounts
       HT_OIDC_ISSUER: https://keycloak.zfix.org/realms/zfix
@@ -29,6 +30,7 @@ services:
       HT_OIDC_ONLY: "1"
     volumes:
       - data:/data
+      - warp:/var/lib/cloudflare-warp
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3010/api/p/health', timeout=5)"]
       interval: 30s
@@ -38,3 +40,4 @@ services:
 
 volumes:
   data:
+  warp:

@@ -11,8 +11,9 @@ https://tube.zfix.org. Komodo stack `tubehaus` on `zfix` (LXC 103 `komodo`); Cad
   in the stack environment.
 - Single sign-on only (`HT_OIDC_ONLY=1`). With `TUBEHAUS_AUTH` fixed the server skips its setup code, and the first
   account becomes the owner who runs Settings → Server settings.
-- No Cloudflare WARP (`HT_WARP=0`). If YouTube starts bot-checking the zfix address, WARP needs `/dev/net/tun`
-  passed into LXC 103 and `cap_add: [NET_ADMIN]` here (upstream `docker-compose.yml`).
+- YouTube goes through Cloudflare WARP (proxy mode, inside the container): without it YouTube asked to "sign in to
+  confirm you're not a bot". Needs `/dev/net/tun` in LXC 103 (`dev0: /dev/net/tun` in `/etc/pve/lxc/103.conf`) and
+  `NET_ADMIN`. The WARP registration is kept in the volume `tubehaus_warp`.
 - No `bgutil` PO-token service, so live streams may not play.
 - Images follow `:latest`: a Komodo deploy pulls the newest release. Komodo polls for new images and shows when one
   is available; `auto_update` is off, so nothing redeploys by itself.

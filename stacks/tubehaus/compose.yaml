@@ -1,10 +1,10 @@
 # Komodo stack: TubeHaus (https://github.com/biolend83/tubehaus), a private YouTube front end, at tube.zfix.org.
 # Shaped after upstream's deploy/docker-compose.home.yml: prebuilt images, no WARP, no extra capabilities.
 # Caddy on caddy-zfix proxies tube.zfix.org to komodo.zfix:3011. Set TUBEHAUS_OIDC_CLIENT_SECRET in the stack's
-# environment (see config.example.env). The image tags are pinned; upgrade by changing them here.
+# environment (see config.example.env). Images follow :latest, so every Komodo deploy pulls the newest release.
 services:
   web:
-    image: ghcr.io/biolend83/tubehaus-web:2.8.0
+    image: ghcr.io/biolend83/tubehaus-web:latest
     restart: unless-stopped
     ports:
       - "3011:8080"
@@ -14,7 +14,7 @@ services:
       - tubehaus
 
   tubehaus:
-    image: ghcr.io/biolend83/tubehaus:2.8.0
+    image: ghcr.io/biolend83/tubehaus:latest
     init: true
     restart: unless-stopped
     environment:

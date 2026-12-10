@@ -14,4 +14,5 @@ https://tube.zfix.org. Komodo stack `tubehaus` on `zfix` (LXC 103 `komodo`); Cad
 - No Cloudflare WARP (`HT_WARP=0`). If YouTube starts bot-checking the zfix address, WARP needs `/dev/net/tun`
   passed into LXC 103 and `cap_add: [NET_ADMIN]` here (upstream `docker-compose.yml`).
 - No `bgutil` PO-token service, so live streams may not play.
-- Image tags are pinned; upgrade by changing them in `compose.yaml`.
+- Images follow `:latest`: a Komodo deploy pulls the newest release. Komodo polls for new images and shows when one
+  is available; `auto_update` is off, so nothing redeploys by itself.

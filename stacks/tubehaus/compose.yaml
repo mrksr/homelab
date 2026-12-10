@@ -1,0 +1,38 @@
+# Komodo stack: TubeHaus (https://github.com/biolend83/tubehaus), a private YouTube front end, at tube.zfix.org.
+# Shaped after upstream's deploy/docker-compose.home.yml: prebuilt images, no WARP, no extra capabilities.
+# Caddy on caddy-zfix proxies tube.zfix.org to komodo.zfix:3011. Set TUBEHAUS_OIDC_CLIENT_SECRET in the stack's
+# environment (see config.example.env). The image tags are pinned; upgrade by changing them here.
+services:
+  web:
+    image: ghcr.io/biolend83/tubehaus-web:2.8.0
+    restart: unless-stopped
+    ports:
+      - "3011:8080"
+    environment:
+      TUBEHAUS_AUTH: accounts
+    depends_on:
+      - tubehaus
+
+  tubehaus:
+    image: ghcr.io/biolend83/tubehaus:2.8.0
+    init: true
+    restart: unless-stopped
+    environment:
+      HT_WARP: "0"
+      HT_PUBLIC_URL: https://tube.zfix.org
+      TUBEHAUS_AUTH: accounts
+      HT_OIDC_ISSUER: https://keycloak.zfix.org/realms/zfix
+      HT_OIDC_CLIENT_ID: tubehaus
+      HT_OIDC_CLIENT_SECRET: ${TUBEHAUS_OIDC_CLIENT_SECRET:-}
+      HT_OIDC_NAME: zfix.org
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3010/api/p/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  data:

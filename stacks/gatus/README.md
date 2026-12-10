@@ -15,4 +15,4 @@ https://status.zfix.org behind oauth2-proxy; internally `http://komodo.zfix:8085
   `Authorization: Bearer $HEARTBEAT_TOKEN`; no post within the window alerts. `update-dns` does this after each run.
 - `MATTERMOST_WEBHOOK_URL` and `HEARTBEAT_TOKEN` live in the Komodo stack environment (`config.example.env`).
 - History is kept in SQLite in the `data` volume.
-- To add a check, edit `config.yaml` and redeploy the stack.
+- To add a check, edit `config/config.yaml`; Gatus reloads it after a Komodo deploy or pull of the stack (the directory is mounted, so a replaced file is seen).

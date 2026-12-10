@@ -9,7 +9,7 @@ services:
     ports:
       - 8085:8080
     volumes:
-      - ./config.yaml:/config/config.yaml:ro
+      - ./config:/config:ro
       - data:/data
     restart: unless-stopped
 

@@ -7,8 +7,8 @@ storage:
   path: /data/data.db
 
 ui:
-  title: zfix status
-  header: zfix status
+  title: zfix.org Status
+  header: zfix.org Status
 
 alerting:
   mattermost:

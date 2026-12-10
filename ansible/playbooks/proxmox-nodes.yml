@@ -29,12 +29,19 @@
   roles:
     - limit-journal-size
 
-- name: Clean the apt cache and trim container disks
+- name: Clean the apt cache
   hosts:
     - zfix_nodes
   tags: [disk-space]
   roles:
     - apt-clean-cronjob
+
+- name: Trim container disks
+  hosts:
+    - home_nodes
+    - zfix_nodes
+  tags: [disk-space]
+  roles:
     - pct-fstrim
 
 - name: Ship the journal to VictoriaLogs

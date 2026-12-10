@@ -1,0 +1,30 @@
+# Deploys stacks/vector-docker on a Docker host without journald (mailcow).
+- name: Create the stack directory
+  ansible.builtin.file:
+    path: /opt/vector-docker
+    state: directory
+    mode: "0755"
+
+- name: Copy the stack files
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../stacks/vector-docker/{{ item }}"
+    dest: "/opt/vector-docker/{{ item }}"
+    mode: "0644"
+  loop:
+    - compose.yaml
+    - vector.yaml
+  notify: Recreate vector-docker
+
+- name: Set the host name for the logs
+  ansible.builtin.copy:
+    dest: /opt/vector-docker/.env
+    content: "VECTOR_HOSTNAME={{ inventory_hostname }}\n"
+    mode: "0644"
+  notify: Recreate vector-docker
+
+- name: Start the stack
+  ansible.builtin.command:
+    cmd: docker compose -p vector-docker up -d
+    chdir: /opt/vector-docker
+  register: up
+  changed_when: "'Started' in up.stderr or 'Created' in up.stderr"

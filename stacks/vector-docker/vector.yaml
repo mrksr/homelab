@@ -1,0 +1,34 @@
+# Docker logs of hosts without journald (mailcow) to VictoriaLogs.
+data_dir: /var/lib/vector
+
+sources:
+  docker:
+    type: docker_logs
+    exclude_containers: ["vector-docker-vector-"]
+
+transforms:
+  fields:
+    type: remap
+    inputs: [docker]
+    source: |
+      ._HOSTNAME = get_env_var!("VECTOR_HOSTNAME")
+      .CONTAINER_NAME = del(.container_name)
+      del(.label)
+
+sinks:
+  victorialogs:
+    type: elasticsearch
+    inputs: [fields]
+    endpoints: ["http://komodo.zfix:9428/insert/elasticsearch/"]
+    api_version: v8
+    mode: bulk
+    compression: gzip
+    healthcheck:
+      enabled: false
+    query:
+      _msg_field: message
+      _time_field: timestamp
+      _stream_fields: _HOSTNAME,CONTAINER_NAME
+    buffer:
+      type: disk
+      max_size: 268435488

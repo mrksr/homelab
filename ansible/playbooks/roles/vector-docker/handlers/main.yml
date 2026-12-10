@@ -1,0 +1,4 @@
+- name: Recreate vector-docker
+  ansible.builtin.command:
+    cmd: docker compose -p vector-docker up -d --force-recreate
+    chdir: /opt/vector-docker

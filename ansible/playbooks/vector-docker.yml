@@ -1,0 +1,6 @@
+- name: Ship Docker logs of hosts without journald to VictoriaLogs
+  hosts:
+    - mailcow
+  gather_facts: false
+  roles:
+    - vector-docker

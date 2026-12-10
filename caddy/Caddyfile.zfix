@@ -349,14 +349,8 @@ router.zfix.org {
 }
 
 status.zfix.org {
-	import default
 	import auth_proxy
-
-	import default_reverse_proxy http://pulse.zfix:7655 {
-		proxy_settings {
-			header_up X-Proxy-Secret {env.PULSE_PROXY_SECRET}
-		}
-	}
+	import simple komodo.zfix:8085
 }
 
 tandoor.zfix.org {

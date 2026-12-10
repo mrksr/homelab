@@ -322,10 +322,6 @@ nas-dav.zfix.org {
 	import simple_https zfix-nas.internal:5006
 }
 
-ntfy.zfix.org {
-	import simple ntfy.internal:80
-}
-
 outline.zfix.org {
 	import simple outline.internal:3000
 }

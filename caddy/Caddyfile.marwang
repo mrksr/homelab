@@ -176,11 +176,6 @@ evcc.h.zfix.org {
 	import simple evcc.internal:7070
 }
 
-grafana.h.zfix.org {
-	import intranet
-	import simple grafana.internal:3000
-}
-
 grist.h.zfix.org {
 	handle /auth/login {
 		import auth_proxy
@@ -237,11 +232,6 @@ n8n.h.zfix.org {
 paperless-gpt.h.zfix.org {
 	import intranet
 	import simple paperless-gpt.internal:8080
-}
-
-prometheus.h.zfix.org {
-	import intranet
-	import simple prometheus.internal:9090
 }
 
 prowlarr.h.zfix.org {

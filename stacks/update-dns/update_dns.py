@@ -85,8 +85,6 @@ class Config:
     max_removals: int = 10
     interval: int = 60
     state_file: str = "/data/state.json"
-    ntfy_url: str = ""
-    ntfy_token: str = ""
 
     @classmethod
     def from_env(cls, env: dict[str, str]) -> "Config":
@@ -123,8 +121,6 @@ class Config:
             max_removals=int(env.get("MAX_REMOVALS", "10")),
             interval=int(env.get("INTERVAL", "60")),
             state_file=env.get("STATE_FILE", "/data/state.json"),
-            ntfy_url=env.get("NTFY_URL", ""),
-            ntfy_token=env.get("NTFY_TOKEN", ""),
         )
 
 
@@ -168,7 +164,7 @@ class Desired:
     sources: dict[str, str] = field(default_factory=dict)        # domain -> human readable source
     macs: dict[str, str] = field(default_factory=dict)           # domain -> MAC it came from
     protected: set[str] = field(default_factory=set)             # domains that must not be removed this run
-    notes: list[str] = field(default_factory=list)               # problems worth a notification
+    notes: list[str] = field(default_factory=list)               # problems worth a look, logged each run
     known: dict[str, str] = field(default_factory=dict)          # sticky hostnames: guest:<vmid> / mac:<mac>
 
     def add(self, domain: str, ips: set[str], source: str, mac: str = "") -> None:
@@ -599,18 +595,6 @@ class AdGuard:
         return errors
 
 
-def notify(cfg: Config, title: str, message: str) -> None:
-    if not cfg.ntfy_url:
-        return
-    headers = {"Title": title}
-    if cfg.ntfy_token:
-        headers["Authorization"] = f"Bearer {cfg.ntfy_token}"
-    try:
-        requests.post(cfg.ntfy_url, data=message.encode(), headers=headers, timeout=10)
-    except requests.RequestException as e:
-        log.warning("ntfy failed: %s", e)
-
-
 def load_state(path: str) -> dict:
     try:
         with open(path, encoding="utf-8") as f:
@@ -688,18 +672,11 @@ def run_once(cfg: Config, state: dict, dry_run: bool) -> dict:
         return state
 
     errors = ag.apply(plan)
-    if plan.remove:
-        notify(cfg, "update-dns removed records", "\n".join(f"{d} -> {ip}" for d, ip in plan.remove))
-
-    notes = sorted(desired.notes)
-    if notes != state.get("notes", []) and notes:
-        notify(cfg, "update-dns: check DNS sources", "\n".join(notes))
 
     return {
         "pending": plan.pending,
         "sources": {**last_sources, **desired.sources},
         "macs": {**last_macs, **desired.macs},
-        "notes": notes,
         "errors": errors,
         "hostnames": desired.known,
     }
@@ -727,8 +704,6 @@ def main() -> None:
         except Exception as e:  # keep the loop alive; nothing is removed on a failed run
             failures += 1
             log.exception("Run failed (%d in a row): %s", failures, e)
-            if failures == 5:
-                notify(cfg, "update-dns failing", f"5 runs in a row failed, last error: {e}")
             if args.once or args.dry_run:
                 sys.exit(1)
         if args.once or args.dry_run:

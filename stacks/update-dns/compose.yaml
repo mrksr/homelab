@@ -16,8 +16,6 @@ services:
       - PVE_TOKEN_ID
       - PVE_TOKEN_SECRET
       - PVE_VERIFY_TLS
-      - NTFY_URL
-      - NTFY_TOKEN
       - GRACE_SECONDS
       - MAX_REMOVALS
       - INTERVAL

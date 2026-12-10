@@ -47,8 +47,8 @@ def test_ipv6_global_first_ula_only_as_fallback():
 def test_empty_env_values_count_as_unset():
     env = {k: "x" for k in ("DOMAIN", "UNIFI_URL", "UNIFI_USER", "UNIFI_PASS", "AG_URL", "AG_USER", "AG_PASS",
                             "PVE_URL", "PVE_TOKEN_ID", "PVE_TOKEN_SECRET")}
-    cfg = Config.from_env({**env, "GRACE_SECONDS": "", "INCLUDE_IPV6": " ", "NTFY_URL": "", "VLAN_ORDER": ""})
-    assert cfg.grace_seconds == 900 and cfg.include_ipv6 is True and cfg.ntfy_url == ""
+    cfg = Config.from_env({**env, "GRACE_SECONDS": "", "INCLUDE_IPV6": " ", "VLAN_ORDER": ""})
+    assert cfg.grace_seconds == 900 and cfg.include_ipv6 is True
     assert cfg.vlan_order == ("services", "default", "admin", "services-hetzner", "privacy")
 
 

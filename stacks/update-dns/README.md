@@ -43,7 +43,6 @@ The full design with diagrams: `claude-cowork/2026-11-internal-dns/design.md`.
 - Adds run before removals; a failed AdGuard call does not stop the others.
 - Only `*.internal` rewrites are touched (`h.zfix.org` and friends stay).
 - When a name starts its grace period, the log shows its last source and what Unifi says about that MAC now.
-- Optional ntfy messages for removals, for sources that need a look, and after 5 failed runs in a row.
 
 ## Run
 

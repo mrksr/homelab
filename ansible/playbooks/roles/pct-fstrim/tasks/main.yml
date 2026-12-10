@@ -1,0 +1,9 @@
+# LXC root disks on btrfs are raw images: space freed inside a container stays
+# allocated on the host until the image is trimmed, and fstrim.timer does not reach them.
+- name: Ensure a weekly job that trims every container's disk
+  ansible.builtin.cron:
+    name: "pct fstrim all containers"
+    job: "pct list | awk 'NR>1 {print $1}' | xargs -rn1 pct fstrim >/dev/null"
+    weekday: "0"
+    hour: "3"
+    minute: "47"

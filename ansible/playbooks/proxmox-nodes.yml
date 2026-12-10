@@ -18,3 +18,21 @@
     - zfix_nodes
   roles:
     - interactive-environment
+
+- name: Limit the journal size
+  hosts:
+    - home_nodes
+    - zfix_nodes
+  tags: [disk-space]
+  vars:
+    journal_max_use: 1G
+  roles:
+    - limit-journal-size
+
+- name: Clean the apt cache and trim container disks
+  hosts:
+    - zfix_nodes
+  tags: [disk-space]
+  roles:
+    - apt-clean-cronjob
+    - pct-fstrim

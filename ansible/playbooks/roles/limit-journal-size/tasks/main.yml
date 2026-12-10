@@ -8,6 +8,6 @@
     path: /etc/systemd/journald.conf
     state: present
     regexp: SystemMaxUse
-    line: "SystemMaxUse=128M"
+    line: "SystemMaxUse={{ journal_max_use }}"
   when: journald_conf.stat.exists
   notify: Restart journald

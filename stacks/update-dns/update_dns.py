@@ -85,6 +85,8 @@ class Config:
     max_removals: int = 10
     interval: int = 60
     state_file: str = "/data/state.json"
+    heartbeat_url: str = ""
+    heartbeat_token: str = ""
 
     @classmethod
     def from_env(cls, env: dict[str, str]) -> "Config":
@@ -121,6 +123,8 @@ class Config:
             max_removals=int(env.get("MAX_REMOVALS", "10")),
             interval=int(env.get("INTERVAL", "60")),
             state_file=env.get("STATE_FILE", "/data/state.json"),
+            heartbeat_url=env.get("HEARTBEAT_URL", ""),
+            heartbeat_token=env.get("HEARTBEAT_TOKEN", ""),
         )
 
 
@@ -682,6 +686,17 @@ def run_once(cfg: Config, state: dict, dry_run: bool) -> dict:
     }
 
 
+def heartbeat(cfg: Config) -> None:
+    """Tell Gatus that a run succeeded; Gatus alerts when these stop arriving."""
+    if not cfg.heartbeat_url:
+        return
+    try:
+        requests.post(cfg.heartbeat_url, params={"success": "true"},
+                      headers={"Authorization": f"Bearer {cfg.heartbeat_token}"}, timeout=10).raise_for_status()
+    except requests.RequestException as e:
+        log.warning("Heartbeat failed: %s", e)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Sync <name>.internal rewrites in AdGuard Home from Proxmox and Unifi.")
     ap.add_argument("--once", action="store_true", help="run one pass and exit")
@@ -700,6 +715,7 @@ def main() -> None:
             state = run_once(cfg, state, args.dry_run)
             if not args.dry_run:
                 save_state(cfg.state_file, state)
+                heartbeat(cfg)
             failures = 0
         except Exception as e:  # keep the loop alive; nothing is removed on a failed run
             failures += 1

@@ -42,6 +42,8 @@ The full design with diagrams: `claude-cowork/2026-11-internal-dns/design.md`.
 - At most `MAX_REMOVALS` names may vanish per run.
 - Adds run before removals; a failed AdGuard call does not stop the others.
 - Only `*.internal` rewrites are touched (`h.zfix.org` and friends stay).
+- After each successful run it posts a heartbeat to Gatus (`HEARTBEAT_URL`, `HEARTBEAT_TOKEN`); Gatus alerts in
+  Mattermost when heartbeats stop. A failed heartbeat is only logged.
 - When a name starts its grace period, the log shows its last source and what Unifi says about that MAC now.
 
 ## Run

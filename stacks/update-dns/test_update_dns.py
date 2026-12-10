@@ -52,6 +52,23 @@ def test_empty_env_values_count_as_unset():
     assert cfg.vlan_order == ("services", "default", "admin", "services-hetzner", "privacy")
 
 
+def test_heartbeat_posts_success_with_token(monkeypatch):
+    import update_dns
+    calls = []
+
+    class Resp:
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(update_dns.requests, "post", lambda url, **kw: calls.append((url, kw)) or Resp())
+    update_dns.heartbeat(CFG)
+    assert calls == []
+    update_dns.heartbeat(Config(**{**CFG.__dict__, "heartbeat_url": "http://gatus/x", "heartbeat_token": "t"}))
+    assert calls[0][0] == "http://gatus/x"
+    assert calls[0][1]["params"] == {"success": "true"}
+    assert calls[0][1]["headers"] == {"Authorization": "Bearer t"}
+
+
 # ------------------------------------------------------------------------------------- VLAN suffixes
 
 def test_vlan_suffixes_follow_the_order():

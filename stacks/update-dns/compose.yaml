@@ -22,6 +22,8 @@ services:
       - INCLUDE_IPV6
       - VLAN_ORDER
       - PVE_MAC_PREFIXES
+      - HEARTBEAT_URL
+      - HEARTBEAT_TOKEN
     volumes:
       - state:/data
 

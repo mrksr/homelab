@@ -6,8 +6,10 @@ services:
       - -retentionPeriod=60d
       - -retention.maxDiskSpaceUsageBytes=10GiB
       - -journald.streamFields=_HOSTNAME,_SYSTEMD_UNIT,CONTAINER_NAME
+      - -syslog.listenAddr.tcp=:514
     ports:
       - 9428:9428
+      - 514:514
     volumes:
       - data:/data
     restart: unless-stopped

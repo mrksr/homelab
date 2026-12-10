@@ -11,11 +11,14 @@
     cache_valid_time: 86400
   when: ansible_facts.os_family == "Debian"
 
-- name: Create the journal-upload drop-in directory
+- name: Create the drop-in directories
   ansible.builtin.file:
-    path: /etc/systemd/journal-upload.conf.d
+    path: "{{ item }}"
     state: directory
     mode: "0755"
+  loop:
+    - /etc/systemd/journal-upload.conf.d
+    - /etc/systemd/system/systemd-journal-upload.service.d
 
 - name: Point systemd-journal-upload at VictoriaLogs
   ansible.builtin.copy:
@@ -26,7 +29,20 @@
     mode: "0644"
   notify: Restart systemd-journal-upload
 
-- name: Apply a changed upload URL before starting
+- name: Keep retrying while VictoriaLogs is unreachable
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/systemd-journal-upload.service.d/retry.conf
+    content: |
+      [Unit]
+      StartLimitIntervalSec=0
+
+      [Service]
+      Restart=always
+      RestartSec=30s
+    mode: "0644"
+  notify: Restart systemd-journal-upload
+
+- name: Apply changes before starting
   ansible.builtin.meta: flush_handlers
 
 - name: Enable systemd-journal-upload

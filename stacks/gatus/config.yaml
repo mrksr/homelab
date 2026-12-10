@@ -1,6 +1,6 @@
 # Gatus: checks every minute; an alert goes to Mattermost after 3 failures in a row and once more when resolved.
-# Groups: public (through Caddy, alerting), hosts (alerting), mail (alerting), dns (alerting),
-# home (backends by internal name, status page only), heartbeats (pushed by jobs, alerting).
+# Groups follow dash.zfix.org. Endpoints with an alert are user-facing sites through Caddy, hosts, mail ports, DNS,
+# Matrix, and heartbeats; home backends checked by internal name only show on the page.
 # ${VAR} is filled from the stack environment.
 storage:
   type: sqlite
@@ -19,260 +19,9 @@ alerting:
       send-on-resolved: true
 
 endpoints:
-  - name: audio
-    group: public
-    url: "https://audio.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: auth-proxy
-    group: public
-    url: "https://auth-proxy.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: dash
-    group: public
-    url: "https://dash.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: git
-    group: public
-    url: "https://git.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: git-mirror
-    group: public
-    url: "https://git-mirror.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: hassio
-    group: public
-    url: "https://hassio.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: headscale
-    group: public
-    url: "https://headscale.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: immich
-    group: public
-    url: "https://immich.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: imog
-    group: public
-    url: "https://imog.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: karakeep
-    group: public
-    url: "https://karakeep.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: keycloak
-    group: public
-    url: "https://keycloak.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: komodo
-    group: public
-    url: "https://komodo.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: mail
-    group: public
-    url: "https://mail.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: mas
-    group: public
-    url: "https://mas.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: mattermost
-    group: public
-    url: "https://mattermost.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: nas
-    group: public
-    url: "https://nas.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: nas-dav
-    group: public
-    url: "https://nas-dav.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: outline
-    group: public
-    url: "https://outline.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: paperless
-    group: public
-    url: "https://paperless.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: photos
-    group: public
-    url: "https://photos.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: proxmox
-    group: public
-    url: "https://proxmox.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: router
-    group: public
-    url: "https://router.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: tandoor
-    group: public
-    url: "https://tandoor.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: tube
-    group: public
-    url: "https://tube.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: wantflix
-    group: public
-    url: "https://wantflix.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: zetflix
-    group: public
-    url: "https://zetflix.zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: zfix.org
-    group: public
-    url: "https://zfix.org"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: mrksr.de
-    group: public
-    url: "https://mrksr.de"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-      - "[CERTIFICATE_EXPIRATION] > 336h"
-    alerts:
-      - type: mattermost
-  - name: zflx.org
-    group: public
+  # Media
+  - name: "Zetflix"
+    group: "Media"
     url: "https://zflx.org"
     interval: 60s
     conditions:
@@ -280,38 +29,328 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: mattermost
-  - name: proxmox
-    group: hosts
-    url: "https://proxmox.internal:8006"
+  - name: "Wantflix"
+    group: "Media"
+    url: "https://wantflix.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Immich"
+    group: "Media"
+    url: "https://immich.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Audiobookshelf"
+    group: "Media"
+    url: "https://audio.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "TubeHaus"
+    group: "Media"
+    url: "https://tube.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Tandoor"
+    group: "Media"
+    url: "https://tandoor.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  # Services
+  - name: "Home Assistant"
+    group: "Services"
+    url: "https://hassio.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Mailcow"
+    group: "Services"
+    url: "https://mail.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Paperless"
+    group: "Services"
+    url: "https://paperless.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Paperless-GPT"
+    group: "Services"
+    url: "http://paperless-gpt.internal:8080"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "Synology NAS"
+    group: "Services"
+    url: "https://nas.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "NAS WebDAV"
+    group: "Services"
+    url: "https://nas-dav.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Synology Photos"
+    group: "Services"
+    url: "https://photos.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Forgejo"
+    group: "Services"
+    url: "https://git.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Forgejo SSH"
+    group: "Services"
+    url: "tcp://git.zfix.org:22"
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: mattermost
+  - name: "Karakeep"
+    group: "Services"
+    url: "https://karakeep.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Matrix"
+    group: "Services"
+    url: "https://zfix.org/_matrix/client/versions"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "len([BODY].versions) > 0"
+    alerts:
+      - type: mattermost
+  - name: "Matrix federation"
+    group: "Services"
+    url: "https://zfix.org/_matrix/federation/v1/version"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].server.name == Synapse"
+    alerts:
+      - type: mattermost
+  - name: "Matrix sign-in (MAS)"
+    group: "Services"
+    url: "https://mas.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Mattermost"
+    group: "Services"
+    url: "https://mattermost.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Tailscale"
+    group: "Services"
+    url: "https://headscale.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Imog"
+    group: "Services"
+    url: "https://imog.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Outline"
+    group: "Services"
+    url: "https://outline.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "zfix.org"
+    group: "Services"
+    url: "https://zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "mrksr.de"
+    group: "Services"
+    url: "https://mrksr.de"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "n8n"
+    group: "Services"
+    url: "http://n8n.internal:5678"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "Actual Budget"
+    group: "Services"
+    url: "https://actualbudget.internal:5006"
     interval: 60s
     client:
       insecure: true
     conditions:
       - "[STATUS] < 500"
-    alerts:
-      - type: mattermost
-  - name: proxmox-2
-    group: hosts
-    url: "https://proxmox-2.internal:8006"
+  - name: "Grist"
+    group: "Services"
+    url: "http://grist.internal:8484"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "Wealthfolio"
+    group: "Services"
+    url: "http://wealthfolio.internal:8080"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "Music Assistant"
+    group: "Services"
+    url: "http://homeassistant.internal:8095"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "EVCC"
+    group: "Services"
+    url: "http://evcc.internal:7070"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+  - name: "Solar"
+    group: "Services"
+    url: "https://kaiser.internal"
     interval: 60s
     client:
       insecure: true
     conditions:
       - "[STATUS] < 500"
+  # Mail
+  - name: "SMTP"
+    group: "Mail"
+    url: "tcp://mail.zfix.org:25"
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
     alerts:
       - type: mattermost
-  - name: proxmox-4
-    group: hosts
-    url: "https://proxmox-4.internal:8006"
+  - name: "SMTPS"
+    group: "Mail"
+    url: "tcp://mail.zfix.org:465"
     interval: 60s
-    client:
-      insecure: true
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: mattermost
+  - name: "Submission"
+    group: "Mail"
+    url: "tcp://mail.zfix.org:587"
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: mattermost
+  - name: "IMAPS"
+    group: "Mail"
+    url: "tcp://mail.zfix.org:993"
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: mattermost
+  # Administration
+  - name: "Keycloak"
+    group: "Administration"
+    url: "https://keycloak.zfix.org"
+    interval: 60s
     conditions:
       - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
       - type: mattermost
-  - name: zfix
-    group: hosts
+  - name: "OAuth2 Proxy"
+    group: "Administration"
+    url: "https://auth-proxy.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Proxmox"
+    group: "Administration"
+    url: "https://proxmox.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Proxmox host"
+    group: "Administration"
     url: "https://10.1.0.1:8006"
     interval: 60s
     client:
@@ -320,8 +359,75 @@ endpoints:
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
-  - name: pbs
-    group: hosts
+  - name: "OpenWRT"
+    group: "Administration"
+    url: "https://router.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Komodo"
+    group: "Administration"
+    url: "https://komodo.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Dash"
+    group: "Administration"
+    url: "https://dash.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  - name: "Git mirror"
+    group: "Administration"
+    url: "https://git-mirror.zfix.org"
+    interval: 60s
+    conditions:
+      - "[STATUS] < 500"
+      - "[CERTIFICATE_EXPIRATION] > 336h"
+    alerts:
+      - type: mattermost
+  # Administration at Home
+  - name: "Proxmox"
+    group: "Administration at Home"
+    url: "https://proxmox.internal:8006"
+    interval: 60s
+    client:
+      insecure: true
+    conditions:
+      - "[STATUS] < 500"
+    alerts:
+      - type: mattermost
+  - name: "Proxmox 2"
+    group: "Administration at Home"
+    url: "https://proxmox-2.internal:8006"
+    interval: 60s
+    client:
+      insecure: true
+    conditions:
+      - "[STATUS] < 500"
+    alerts:
+      - type: mattermost
+  - name: "Proxmox 4"
+    group: "Administration at Home"
+    url: "https://proxmox-4.internal:8006"
+    interval: 60s
+    client:
+      insecure: true
+    conditions:
+      - "[STATUS] < 500"
+    alerts:
+      - type: mattermost
+  - name: "Proxmox Backup Server"
+    group: "Administration at Home"
     url: "https://pbs.internal:8007"
     interval: 60s
     client:
@@ -330,8 +436,8 @@ endpoints:
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
-  - name: nas
-    group: hosts
+  - name: "Synology NAS (direct)"
+    group: "Administration at Home"
     url: "https://zfix-nas.internal:5001"
     interval: 60s
     client:
@@ -340,56 +446,28 @@ endpoints:
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
-  - name: hassio
-    group: hosts
+  - name: "Home Assistant VM"
+    group: "Administration at Home"
     url: "http://hassio.internal:8123"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
-  - name: git ssh
-    group: public
-    url: "tcp://git.zfix.org:22"
+  - name: "AdGuard Home"
+    group: "Administration at Home"
+    url: "http://dns.internal"
     interval: 60s
     conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: mattermost
-  - name: smtp
-    group: mail
-    url: "tcp://mail.zfix.org:25"
+      - "[STATUS] < 500"
+  - name: "AdGuard Home #2"
+    group: "Administration at Home"
+    url: "http://dns-proxy.internal"
     interval: 60s
     conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: mattermost
-  - name: smtps
-    group: mail
-    url: "tcp://mail.zfix.org:465"
-    interval: 60s
-    conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: mattermost
-  - name: submission
-    group: mail
-    url: "tcp://mail.zfix.org:587"
-    interval: 60s
-    conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: mattermost
-  - name: imaps
-    group: mail
-    url: "tcp://mail.zfix.org:993"
-    interval: 60s
-    conditions:
-      - "[CONNECTED] == true"
-    alerts:
-      - type: mattermost
-  - name: adguard
-    group: dns
+      - "[STATUS] < 500"
+  - name: "DNS lookup"
+    group: "Administration at Home"
     url: "10.31.101.8"
     interval: 60s
     dns:
@@ -399,151 +477,40 @@ endpoints:
       - "[DNS_RCODE] == NOERROR"
     alerts:
       - type: mattermost
-  - name: asus
-    group: home
+  - name: "ASUS Router"
+    group: "Administration at Home"
     url: "http://asus-office-webui.internal"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
-  - name: budget
-    group: home
-    url: "https://actualbudget.internal:5006"
-    interval: 60s
-    client:
-      insecure: true
-    conditions:
-      - "[STATUS] < 500"
-  - name: dns
-    group: home
-    url: "http://dns.internal"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: dns-proxy
-    group: home
-    url: "http://dns-proxy.internal"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: evcc
-    group: home
-    url: "http://evcc.internal:7070"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: grist
-    group: home
-    url: "http://grist.internal:8484"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: komodo-home
-    group: home
+  - name: "Komodo Marwang"
+    group: "Administration at Home"
     url: "http://komodo-marwang.internal:9120"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
-  - name: music-assistant
-    group: home
-    url: "http://homeassistant.internal:8095"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: n8n
-    group: home
-    url: "http://n8n.internal:5678"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: paperless-gpt
-    group: home
-    url: "http://paperless-gpt.internal:8080"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: prowlarr
-    group: home
-    url: "http://prowlarr.internal:9696"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: radarr
-    group: home
-    url: "http://radarr.internal:7878"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: sonarr
-    group: home
-    url: "http://sonarr.internal:8989"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: solar
-    group: home
-    url: "https://kaiser.internal"
-    interval: 60s
-    client:
-      insecure: true
-    conditions:
-      - "[STATUS] < 500"
-  - name: torrent
-    group: home
+  # Arrrr!
+  - name: "qBittorrent"
+    group: "Arrrr!"
     url: "http://qbittorrent.internal:8090"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
-  - name: jellyseerr
-    group: home
-    url: "http://jellyseerr.internal:5055"
+  - name: "Radarr"
+    group: "Arrrr!"
+    url: "http://radarr.internal:7878"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
-  - name: wealthfolio
-    group: home
-    url: "http://wealthfolio.internal:8080"
+  - name: "Sonarr"
+    group: "Arrrr!"
+    url: "http://sonarr.internal:8989"
     interval: 60s
     conditions:
       - "[STATUS] < 500"
-  - name: jellyfin
-    group: home
-    url: "http://jellyfin.internal:8096"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: audiobookshelf
-    group: home
-    url: "http://audiobookshelf.internal:13378"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: immich
-    group: home
-    url: "http://immich.internal:2283"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: mattermost
-    group: home
-    url: "http://mattermost.internal:8065"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: outline
-    group: home
-    url: "http://outline.internal:3000"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: paperless
-    group: home
-    url: "http://paperless.internal:8000"
-    interval: 60s
-    conditions:
-      - "[STATUS] < 500"
-  - name: homer
-    group: home
-    url: "http://homer.internal:8010"
+  - name: "Prowlarr"
+    group: "Arrrr!"
+    url: "http://prowlarr.internal:9696"
     interval: 60s
     conditions:
       - "[STATUS] < 500"

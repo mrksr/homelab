@@ -5,10 +5,12 @@ https://status.zfix.org behind oauth2-proxy; internally `http://komodo.zfix:8085
 
 - Every endpoint is checked once a minute. After 3 failures in a row Gatus posts to Mattermost, and once more when
   the endpoint recovers.
-- Alerting groups: `public` (HTTPS through Caddy, status below 500, certificate valid for 14 more days), `hosts`
-  (Proxmox nodes, PBS, NAS, HA), `mail` (SMTP, submission, IMAPS), `dns` (AdGuard answers `homer.internal`), and
-  `heartbeats`.
-- Group `home` checks the home backends by internal name over the WireGuard route and only shows on the page.
+- Groups follow dash.zfix.org: Media, Services, Mail, Administration, Administration at Home, and Arrrr!.
+- Public sites are checked over HTTPS through Caddy (status below 500, certificate valid for 14 more days); Matrix
+  through `zfix.org/_matrix` (client API and federation report Synapse); mail and Forgejo SSH as TCP ports; AdGuard by
+  resolving `homer.internal`.
+- Alerts: public sites, hosts, mail ports, DNS, Matrix, and heartbeats. Home backends checked by internal name
+  (`*.internal`) only show on the page. A service with a public check has no extra internal check.
 - Heartbeats: a job posts `POST /api/v1/endpoints/heartbeats_<name>/external?success=true` with
   `Authorization: Bearer $HEARTBEAT_TOKEN`; no post within the window alerts. `update-dns` does this after each run.
 - `MATTERMOST_WEBHOOK_URL` and `HEARTBEAT_TOKEN` live in the Komodo stack environment (`config.example.env`).

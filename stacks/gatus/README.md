@@ -5,7 +5,7 @@ https://status.zfix.org behind oauth2-proxy; internally `http://komodo.zfix:8085
 
 - Every endpoint is checked once a minute. After 3 failures in a row Gatus posts to Mattermost, and once more when
   the endpoint recovers.
-- Groups follow dash.zfix.org: Media, Services, Mail, Administration, Administration at Home, and Arrrr!.
+- Groups follow dash.zfix.org: Media, Services, Mail server, Administration, Administration at Home, and Arrrr!.
 - Public sites are checked over HTTPS through Caddy (status below 500, certificate valid for 14 more days); Matrix
   through `zfix.org/_matrix` (client API and federation report Synapse); mail and Forgejo SSH as TCP ports; AdGuard by
   resolving `homer.internal`.

@@ -288,9 +288,9 @@ endpoints:
       insecure: true
     conditions:
       - "[STATUS] < 500"
-  # Mail
+  # Mail server
   - name: "SMTP"
-    group: "Mail"
+    group: "Mail server"
     url: "tcp://mail.zfix.org:25"
     interval: 60s
     conditions:
@@ -298,7 +298,7 @@ endpoints:
     alerts:
       - type: mattermost
   - name: "SMTPS"
-    group: "Mail"
+    group: "Mail server"
     url: "tcp://mail.zfix.org:465"
     interval: 60s
     conditions:
@@ -306,7 +306,7 @@ endpoints:
     alerts:
       - type: mattermost
   - name: "Submission"
-    group: "Mail"
+    group: "Mail server"
     url: "tcp://mail.zfix.org:587"
     interval: 60s
     conditions:
@@ -314,7 +314,7 @@ endpoints:
     alerts:
       - type: mattermost
   - name: "IMAPS"
-    group: "Mail"
+    group: "Mail server"
     url: "tcp://mail.zfix.org:993"
     interval: 60s
     conditions:

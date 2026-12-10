@@ -7,6 +7,7 @@ volumes:
   whatsapp_data: {}
   signal_bridge_data: {}
   signal_postgres_data: {}
+  signal_postgres17_data: {}
 
 services:
   synapse:
@@ -85,14 +86,15 @@ services:
     networks:
       - synapse
   signal_postgres:
-    image: postgres:13-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_DATABASE: postgres
+      POSTGRES_DB: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
-      - signal_postgres_data:/var/lib/postgresql/data
+      # signal_postgres_data holds the old PostgreSQL 13 data, kept for rollback
+      - signal_postgres17_data:/var/lib/postgresql/data
     networks:
       - synapse
 networks:

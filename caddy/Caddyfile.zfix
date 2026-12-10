@@ -411,12 +411,6 @@ zfix.org drksr.de www.zfix.org www.drksr.de {
 		}
 	}
 
-	handle /_matrix/client/unstable/org.matrix.msc3575/sync {
-		reverse_proxy http://komodo.zfix:8881 {
-			import default_proxy_settings
-		}
-	}
-
 	handle /_matrix/* {
 		reverse_proxy http://komodo.zfix:8008 {
 			import default_proxy_settings
@@ -425,12 +419,6 @@ zfix.org drksr.de www.zfix.org www.drksr.de {
 
 	handle /.well-known/matrix/* {
 		reverse_proxy http://komodo.zfix:8008 {
-			import default_proxy_settings
-		}
-	}
-
-	handle /client/* {
-		reverse_proxy http://komodo.zfix:8881 {
 			import default_proxy_settings
 		}
 	}

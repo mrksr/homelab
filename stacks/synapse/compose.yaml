@@ -3,7 +3,6 @@ volumes:
   synapse_config: {}
   mas_data: {}
   mas_postgres_data: {}
-  slidingsync_postgres_data: {}
   postgres_data: {}
   whatsapp_data: {}
   signal_bridge_data: {}
@@ -32,20 +31,6 @@ services:
       - 8008:8008/tcp
     networks:
       - synapse
-  slidingsync:
-    image: ghcr.io/matrix-org/sliding-sync:latest
-    networks:
-      - synapse
-    restart: unless-stopped
-    depends_on:
-      - slidingsync_postgres
-    ports:
-      - 8881:8881
-    environment:
-      - SYNCV3_SECRET
-      - SYNCV3_SERVER=http://matrix:8008
-      - SYNCV3_DB=user=postgres dbname=postgres sslmode=disable host=slidingsync_postgres password=postgres
-      - SYNCV3_BINDADDR=0.0.0.0:8881
   matrix_authentication_service:
     image: ghcr.io/element-hq/matrix-authentication-service:latest
     restart: unless-stopped
@@ -68,16 +53,6 @@ services:
       - POSTGRES_PASSWORD=postgres
     volumes:
       - mas_postgres_data:/var/lib/postgresql/data
-    networks:
-      - synapse
-  slidingsync_postgres:
-    image: docker.io/postgres:15-alpine
-    restart: unless-stopped
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-    volumes:
-      - slidingsync_postgres_data:/var/lib/postgresql/data
     networks:
       - synapse
   postgres:

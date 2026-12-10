@@ -3,8 +3,8 @@ services:
     image: victoriametrics/victoria-logs:v1.55.0
     command:
       - -storageDataPath=/data
-      - -retentionPeriod=30d
-      - -retention.maxDiskSpaceUsageBytes=5GiB
+      - -retentionPeriod=60d
+      - -retention.maxDiskSpaceUsageBytes=10GiB
       - -journald.streamFields=_HOSTNAME,_SYSTEMD_UNIT,CONTAINER_NAME
     ports:
       - 9428:9428

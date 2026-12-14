@@ -58,7 +58,7 @@ endpoints:
       - type: mattermost
   - name: "TubeHaus"
     group: "Media"
-    url: "https://tube.zfix.org"
+    url: "https://tube.h.zfix.org"
     interval: 60s
     conditions:
       - "[STATUS] < 500"

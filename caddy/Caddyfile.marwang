@@ -276,6 +276,10 @@ sure.h.zfix.org {
 	import simple sure.internal:3000
 }
 
+tube.h.zfix.org {
+	import simple komodo-marwang.internal:3011
+}
+
 torrent.h.zfix.org {
 	import intranet
 	import simple qbittorrent.internal:8090

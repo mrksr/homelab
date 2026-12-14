@@ -357,8 +357,11 @@ tandoor.zfix.org {
 	import simple tandoor.zfix:8002
 }
 
+# NOTE(mrksr): TubeHaus moved home; keep old links (path and query) working.
 tube.zfix.org {
-	import simple komodo.zfix:3011
+	import default
+
+	redir https://tube.h.zfix.org{uri} permanent
 }
 
 wantflix.zfix.org {

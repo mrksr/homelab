@@ -117,10 +117,19 @@
 }
 
 (auth_proxy) {
+	import auth_proxy_uri /oauth2/auth
+}
+
+# Only members of the Keycloak admin group (realm role admin, sent in the groups claim).
+(auth_proxy_admin) {
+	import auth_proxy_uri /oauth2/auth?allowed_groups=admin
+}
+
+(auth_proxy_uri) {
 	@should_auth not path /robots.txt
 
 	forward_auth @should_auth http://oauth2-proxy.zfix:4180 {
-		uri /oauth2/auth
+		uri {args[0]}
 
 		copy_headers X-Auth-Request-User X-Auth-Request-Email X-Auth-Request-Preferred-Username X-Auth-Request-Groups
 
@@ -282,6 +291,13 @@ keycloak.zfix.org {
 
 komodo.zfix.org {
 	import simple komodo.zfix:9120
+}
+
+logs.zfix.org {
+	import auth_proxy_admin
+	import simple komodo.zfix:9428
+
+	redir / /select/vmui/
 }
 
 mail.zfix.org mail.mrksr.de mail.drksr.de autodiscover.zfix.org autoconfig.zfix.org autodiscover.mrksr.de autoconfig.mrksr.de autodiscover.drksr.de autoconfig.drksr.de {

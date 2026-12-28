@@ -104,13 +104,9 @@ services:
   livekit:
     image: docker.io/livekit/livekit-server:latest
     restart: unless-stopped
-    # Host networking, the only container on LXC 103 that uses it. LiveKit has no IPv6 option:
-    # it offers clients the addresses it finds on its own interfaces, and node_ip maps one IPv4
-    # address only. IPv4 reaches LXC 103 through two NATs (Hetzner host, OpenWrt), so node_ip
-    # covers it; IPv6 is routed without NAT, so LiveKit must see 2a01:4f8:1c1b:5e4c::d4d itself
-    # to offer IPv6. On the bridge network it would see only a private IPv4 address.
-    # Ports: 7880 signalling (Caddy, rtc.zfix.org), 7881/tcp and 7882/udp media (forwarded on
-    # OpenWrt for IPv4 and IPv6). udp_port uses one muxed UDP port instead of a port range.
+    # Host networking for IPv6: LiveKit offers clients the addresses on its own interfaces,
+    # and node_ip maps IPv4 only. IPv6 is routed without NAT, so LiveKit must see ::d4d itself.
+    # Ports: 7880 signalling (via Caddy), 7881/tcp and 7882/udp media (forwarded on OpenWrt).
     network_mode: host
     command: --key-file /secrets/livekit.keys
     environment:

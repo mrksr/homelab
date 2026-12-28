@@ -8,4 +8,4 @@ LXCs and Proxmox nodes (Ansible role `journal-upload`) and by Docker's `journald
 - Keeps 60 days, at most 10 GiB; the oldest days are dropped first.
 - Log streams are split by host, systemd unit, and container name.
 - No authentication: port 9428 must stay unreachable from the internet (checked over the public IPv6 address after deploy).
-- The image tag is pinned; upgrade by changing it here.
+- The image follows `latest`; Komodo auto update pulls new releases.

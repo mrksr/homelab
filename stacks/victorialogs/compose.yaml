@@ -1,6 +1,6 @@
 services:
   victorialogs:
-    image: victoriametrics/victoria-logs:v1.55.0
+    image: victoriametrics/victoria-logs:latest
     command:
       - -storageDataPath=/data
       - -retentionPeriod=60d

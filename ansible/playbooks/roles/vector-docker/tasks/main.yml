@@ -28,3 +28,10 @@
     chdir: /opt/vector-docker
   register: up
   changed_when: "'Started' in up.stderr or 'Created' in up.stderr"
+
+- name: Follow upstream Vector releases daily
+  ansible.builtin.cron:
+    name: "update vector-docker"
+    job: "cd /opt/vector-docker && docker compose -p vector-docker pull -q && docker compose -p vector-docker up -d"
+    hour: "4"
+    minute: "17"

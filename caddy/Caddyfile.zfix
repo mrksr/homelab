@@ -364,6 +364,20 @@ router.zfix.org {
 	import simple_https 10.10.1.1:443
 }
 
+rtc.zfix.org {
+	import default
+
+	# MatrixRTC token service, for older clients; current ones go through Synapse (MSC4512)
+	handle_path /livekit/jwt/* {
+		reverse_proxy http://komodo.zfix:8081
+	}
+
+	# LiveKit SFU websocket
+	handle {
+		reverse_proxy http://komodo.zfix:7880
+	}
+}
+
 status.zfix.org {
 	import auth_proxy
 	import simple komodo.zfix:8085

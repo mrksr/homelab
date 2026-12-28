@@ -8,6 +8,8 @@ volumes:
   signal_bridge_data: {}
   signal_postgres_data: {}
   signal_postgres17_data: {}
+  # livekit.keys and lk-jwt-service-registration.yaml, written by hand on LXC 103; not in git or Komodo
+  livekit_secrets: {}
 
 services:
   synapse:
@@ -24,6 +26,7 @@ services:
       - synapse_config:/config
       - whatsapp_data:/bridges/whatsapp:ro
       - signal_bridge_data:/bridges/signal:ro
+      - livekit_secrets:/livekit:ro
     links:
       - postgres
     depends_on:
@@ -97,5 +100,51 @@ services:
       - signal_postgres17_data:/var/lib/postgresql/data
     networks:
       - synapse
+  # MatrixRTC (Element Call) backend: LiveKit SFU plus the lk-jwt-service appservice.
+  livekit:
+    image: docker.io/livekit/livekit-server:latest
+    restart: unless-stopped
+    # Host networking, the only container on LXC 103 that uses it. LiveKit has no IPv6 option:
+    # it offers clients the addresses it finds on its own interfaces, and node_ip maps one IPv4
+    # address only. IPv4 reaches LXC 103 through two NATs (Hetzner host, OpenWrt), so node_ip
+    # covers it; IPv6 is routed without NAT, so LiveKit must see 2a01:4f8:1c1b:5e4c::d4d itself
+    # to offer IPv6. On the bridge network it would see only a private IPv4 address.
+    # Ports: 7880 signalling (Caddy, rtc.zfix.org), 7881/tcp and 7882/udp media (forwarded on
+    # OpenWrt for IPv4 and IPv6). udp_port uses one muxed UDP port instead of a port range.
+    network_mode: host
+    command: --key-file /secrets/livekit.keys
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: false
+          node_ip: 116.203.50.240
+          interfaces:
+            includes: [eth0]
+        room:
+          auto_create: false
+        webhook:
+          api_key: lk-jwt-service
+          urls:
+            - http://127.0.0.1:8081/sfu_webhook
+    volumes:
+      - livekit_secrets:/secrets:ro
+  lk-jwt-service:
+    image: ghcr.io/element-hq/lk-jwt-service:latest
+    restart: unless-stopped
+    networks:
+      - synapse
+    ports:
+      - 8081:8080
+    environment:
+      LIVEKIT_URL: wss://rtc.zfix.org
+      LIVEKIT_KEY_FILE: /secrets/livekit.keys
+      LIVEKIT_HS_SERVER_NAME: zfix.org
+      LIVEKIT_AS_REGISTRATION_FILE: /secrets/lk-jwt-service-registration.yaml
+      LIVEKIT_CS_API_URL_OVERRIDES: zfix.org=http://matrix:8008
+    volumes:
+      - livekit_secrets:/secrets:ro
 networks:
   synapse: {}

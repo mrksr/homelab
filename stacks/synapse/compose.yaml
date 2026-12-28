@@ -8,7 +8,6 @@ volumes:
   signal_bridge_data: {}
   signal_postgres_data: {}
   signal_postgres17_data: {}
-  # livekit.keys and lk-jwt-service-registration.yaml, written by hand on LXC 103; not in git or Komodo
   livekit_secrets: {}
 
 services:

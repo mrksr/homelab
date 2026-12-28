@@ -3,8 +3,9 @@
 Health checks and status page on `zfix` (Komodo stack `gatus`, LXC 103 `komodo`). The page is
 https://status.zfix.org behind oauth2-proxy; internally `http://komodo.zfix:8085`.
 
-- Every endpoint is checked once a minute. After 3 failures in a row Gatus posts to Mattermost, and once more when
-  the endpoint recovers.
+- Every endpoint is checked once a minute. After 30 failures in a row (30 minutes) Gatus posts to Mattermost, and
+  once more when the endpoint recovers; shorter outages only show on the status page. The `update-dns` heartbeat
+  alerts after 3 missed 10 minute windows.
 - Groups follow dash.zfix.org: Media, Services, Mail server, Administration, Administration at Home, and Arrrr!.
 - Public sites are checked over HTTPS through Caddy (status below 500, certificate valid for 14 more days); Matrix
   through `zfix.org/_matrix` (client API and federation report Synapse); mail and Forgejo SSH as TCP ports; AdGuard by

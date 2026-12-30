@@ -618,3 +618,12 @@ external-endpoints:
     alerts:
       - type: mattermost
         failure-threshold: 2
+  # zfix-proxmox posts to 10.10.1.225 directly (host route via OpenWrt, firewall rule from 10.1.0.1 only).
+  - name: backup-zfix-proxmox
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 3h
+    alerts:
+      - type: mattermost
+        failure-threshold: 2

@@ -67,9 +67,9 @@
 	}
 }
 
-# Sonarr, Radarr, and Prowlarr use Basic auth. Keycloak admins are signed in by Caddy, which sends the app's
-# credentials; opened directly, the app still asks for them. Args: upstream, name of the environment variable that
-# holds base64("admin:<password>"). Secrets come from /etc/caddy/caddy.env (systemd EnvironmentFile, not in git).
+# Sonarr, Radarr, and Prowlarr: Keycloak admins are signed in by arr-login.py (arr-login.service on 127.0.0.1:6390),
+# which posts the app's login form and hands its session cookie to the browser. Opened directly, the app still shows
+# its login form. Args: upstream, app name as known to arr-login.py. Passwords are in /etc/caddy/caddy.env.
 # /api/ keeps the app's API key check and the intranet rule, so integrations and phone apps work as before.
 (arr_sso) {
 	import default
@@ -85,9 +85,21 @@
 	handle {
 		import auth_proxy_admin
 
-		reverse_proxy http://{args[0]} {
-			import default_proxy_settings
-			header_up Authorization "Basic {env.{args[1]}}"
+		@login {
+			method GET
+			path /login
+		}
+
+		handle @login {
+			reverse_proxy http://127.0.0.1:6390 {
+				header_up X-Arr-App {args[1]}
+			}
+		}
+
+		handle {
+			reverse_proxy http://{args[0]} {
+				import default_proxy_settings
+			}
 		}
 	}
 }
@@ -275,7 +287,7 @@ paperless-gpt.h.zfix.org {
 }
 
 prowlarr.h.zfix.org {
-	import arr_sso prowlarr.internal:9696 PROWLARR_BASIC_AUTH
+	import arr_sso prowlarr.internal:9696 prowlarr
 }
 
 proxmox.h.zfix.org {
@@ -296,11 +308,11 @@ proxmox.h.zfix.org {
 }
 
 radarr.h.zfix.org {
-	import arr_sso radarr.internal:7878 RADARR_BASIC_AUTH
+	import arr_sso radarr.internal:7878 radarr
 }
 
 sonarr.h.zfix.org {
-	import arr_sso sonarr.internal:8989 SONARR_BASIC_AUTH
+	import arr_sso sonarr.internal:8989 sonarr
 }
 
 solar.h.zfix.org {

@@ -330,8 +330,24 @@ mattermost.zfix.org {
 	import simple mattermost.internal:8065
 }
 
+# Navidrome trusts Remote-User from caddy-zfix (ExtAuth.TrustedSources). Subsonic apps (/rest) and share links log
+# in at Navidrome itself. route keeps the order: strip a client-sent Remote-User before forward_auth sets it.
 music.zfix.org {
-	import auth_proxy
+	route {
+		request_header -Remote-User
+
+		@sso not path /rest/* /share/* /robots.txt
+		forward_auth @sso http://oauth2-proxy.zfix:4180 {
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-Preferred-Username>Remote-User
+
+			@error status 401
+			handle_response @error {
+				redir * https://auth-proxy.zfix.org/oauth2/sign?rd={scheme}://{host}{uri}
+			}
+		}
+	}
+
 	import simple navidrome.internal:4533
 }
 

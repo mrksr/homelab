@@ -330,6 +330,11 @@ mattermost.zfix.org {
 	import simple mattermost.internal:8065
 }
 
+music.zfix.org {
+	import auth_proxy
+	import simple navidrome.internal:4533
+}
+
 nas.zfix.org {
 	import simple_https zfix-nas.internal:5001
 }

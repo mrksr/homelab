@@ -1,6 +1,7 @@
 # Gatus: checks every minute; an alert goes to Mattermost after 3 failures in a row and once more when resolved.
 # Groups follow dash.zfix.org. Endpoints with an alert are user-facing sites through Caddy, hosts, mail ports, DNS,
 # Matrix, and heartbeats; home backends checked by internal name only show on the page.
+# A failed HTTP request has [STATUS] 0, so "[STATUS] < 500" needs "[CONNECTED] == true" beside it.
 # ${VAR} is filled from the stack environment.
 storage:
   type: sqlite
@@ -26,6 +27,7 @@ endpoints:
     url: "https://zflx.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -35,6 +37,7 @@ endpoints:
     url: "https://wantflix.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -44,6 +47,7 @@ endpoints:
     url: "https://immich.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -53,6 +57,7 @@ endpoints:
     url: "https://audio.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -62,6 +67,7 @@ endpoints:
     url: "https://tube.h.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -71,6 +77,7 @@ endpoints:
     url: "https://tandoor.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -81,6 +88,7 @@ endpoints:
     url: "https://hassio.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -90,6 +98,7 @@ endpoints:
     url: "https://mail.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -99,6 +108,7 @@ endpoints:
     url: "https://paperless.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -108,12 +118,14 @@ endpoints:
     url: "http://paperless-gpt.internal:8080"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Synology NAS"
     group: "Services"
     url: "https://nas.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -123,6 +135,7 @@ endpoints:
     url: "https://nas-dav.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -132,6 +145,7 @@ endpoints:
     url: "https://photos.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -141,6 +155,7 @@ endpoints:
     url: "https://git.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -158,6 +173,7 @@ endpoints:
     url: "https://karakeep.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -185,6 +201,7 @@ endpoints:
     url: "https://mas.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -194,6 +211,7 @@ endpoints:
     url: "https://mattermost.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -203,6 +221,7 @@ endpoints:
     url: "https://headscale.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -212,6 +231,7 @@ endpoints:
     url: "https://imog.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -221,6 +241,7 @@ endpoints:
     url: "https://outline.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -230,6 +251,7 @@ endpoints:
     url: "https://zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -239,6 +261,7 @@ endpoints:
     url: "https://mrksr.de"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -248,6 +271,7 @@ endpoints:
     url: "http://n8n.internal:5678"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Actual Budget"
     group: "Services"
@@ -256,30 +280,35 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Grist"
     group: "Services"
-    url: "http://grist.internal:8484"
+    # / redirects to an https URL Grist does not serve; /status answers 200 "alive".
+    url: "http://grist.internal:8484/status"
     interval: 60s
     conditions:
-      - "[STATUS] < 500"
+      - "[STATUS] == 200"
   - name: "Wealthfolio"
     group: "Services"
     url: "http://wealthfolio.internal:8080"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Music Assistant"
     group: "Services"
     url: "http://homeassistant.internal:8095"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "EVCC"
     group: "Services"
     url: "http://evcc.internal:7070"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Solar"
     group: "Services"
@@ -288,6 +317,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   # Mail server
   - name: "SMTP"
@@ -328,6 +358,7 @@ endpoints:
     url: "https://keycloak.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -337,6 +368,7 @@ endpoints:
     url: "https://auth-proxy.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -346,6 +378,7 @@ endpoints:
     url: "https://proxmox.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -357,6 +390,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -365,6 +399,7 @@ endpoints:
     url: "https://router.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -374,6 +409,7 @@ endpoints:
     url: "https://komodo.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -383,6 +419,7 @@ endpoints:
     url: "https://logs.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -392,6 +429,7 @@ endpoints:
     url: "https://dash.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -401,6 +439,7 @@ endpoints:
     url: "https://git-mirror.zfix.org"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
       - "[CERTIFICATE_EXPIRATION] > 336h"
     alerts:
@@ -413,6 +452,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -423,6 +463,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -433,6 +474,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -443,6 +485,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -453,6 +496,7 @@ endpoints:
     client:
       insecure: true
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -461,6 +505,7 @@ endpoints:
     url: "http://hassio.internal:8123"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
     alerts:
       - type: mattermost
@@ -469,12 +514,14 @@ endpoints:
     url: "http://dns.internal"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "AdGuard Home #2"
     group: "Administration at Home"
     url: "http://dns-proxy.internal"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "DNS lookup"
     group: "Administration at Home"
@@ -492,12 +539,14 @@ endpoints:
     url: "http://asus-office-webui.internal"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Komodo Marwang"
     group: "Administration at Home"
     url: "http://komodo-marwang.internal:9120"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   # Arrrr!
   - name: "qBittorrent"
@@ -505,24 +554,28 @@ endpoints:
     url: "http://qbittorrent.internal:8090"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Radarr"
     group: "Arrrr!"
     url: "http://radarr.internal:7878"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Sonarr"
     group: "Arrrr!"
     url: "http://sonarr.internal:8989"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
   - name: "Prowlarr"
     group: "Arrrr!"
     url: "http://prowlarr.internal:9696"
     interval: 60s
     conditions:
+      - "[CONNECTED] == true"
       - "[STATUS] < 500"
 
 external-endpoints:

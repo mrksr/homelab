@@ -52,6 +52,46 @@
 	}
 }
 
+# Only members of the Keycloak admin group (realm role admin, sent in the groups claim).
+(auth_proxy_admin) {
+	forward_auth http://oauth2-proxy.zfix:4180 {
+		uri /oauth2/auth?allowed_groups=admin
+
+		copy_headers X-Auth-Request-User X-Auth-Request-Email X-Auth-Request-Preferred-Username X-Auth-Request-Groups
+
+		# If oauth2-proxy returns a 401 status, redirect the client to the sign-in page.
+		@error status 401
+		handle_response @error {
+			redir * https://auth-proxy.zfix.org/oauth2/sign?rd={scheme}://{host}{uri}
+		}
+	}
+}
+
+# Sonarr, Radarr, and Prowlarr use Basic auth. Keycloak admins are signed in by Caddy, which sends the app's
+# credentials; opened directly, the app still asks for them. Args: upstream, name of the environment variable that
+# holds base64("admin:<password>"). Secrets come from /etc/caddy/caddy.env (systemd EnvironmentFile, not in git).
+# /api/ keeps the app's API key check and the intranet rule, so integrations and phone apps work as before.
+(arr_sso) {
+	import default
+
+	handle /api/* {
+		import intranet
+
+		reverse_proxy http://{args[0]} {
+			import default_proxy_settings
+		}
+	}
+
+	handle {
+		import auth_proxy_admin
+
+		reverse_proxy http://{args[0]} {
+			import default_proxy_settings
+			header_up Authorization "Basic {env.{args[1]}}"
+		}
+	}
+}
+
 (intranet) {
 	@is_outside not dynamic_client_ip combine {
 		static private_ranges fc00::/7 fe80::/10 100.64.0.0/10
@@ -235,8 +275,7 @@ paperless-gpt.h.zfix.org {
 }
 
 prowlarr.h.zfix.org {
-	import intranet
-	import simple prowlarr.internal:9696
+	import arr_sso prowlarr.internal:9696 PROWLARR_BASIC_AUTH
 }
 
 proxmox.h.zfix.org {
@@ -257,13 +296,11 @@ proxmox.h.zfix.org {
 }
 
 radarr.h.zfix.org {
-	import intranet
-	import simple radarr.internal:7878
+	import arr_sso radarr.internal:7878 RADARR_BASIC_AUTH
 }
 
 sonarr.h.zfix.org {
-	import intranet
-	import simple sonarr.internal:8989
+	import arr_sso sonarr.internal:8989 SONARR_BASIC_AUTH
 }
 
 solar.h.zfix.org {
@@ -280,8 +317,10 @@ tube.h.zfix.org {
 	import simple komodo-marwang.internal:3011
 }
 
+# qBittorrent skips its login for Caddy's address only (AuthSubnetWhitelist 10.31.101.20/32, reverse proxy
+# support off), so opened directly it still asks for its password.
 torrent.h.zfix.org {
-	import intranet
+	import auth_proxy_admin
 	import simple qbittorrent.internal:8090
 }
 

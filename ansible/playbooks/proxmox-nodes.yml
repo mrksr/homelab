@@ -49,3 +49,10 @@
     - home_nodes
   roles:
     - journal-upload
+
+- name: Map the NAS user into unprivileged containers
+  hosts:
+    - home_nodes
+  tags: [nas-idmap]
+  roles:
+    - nas-idmap

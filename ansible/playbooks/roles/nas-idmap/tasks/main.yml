@@ -1,0 +1,12 @@
+# Unprivileged containers reach the NAS as its `proxmox` user (uid 1028, group `users` gid 100): their configs map
+# these two ids straight through with lxc.idmap, which root may only do when subuid and subgid allow it.
+# See claude-cowork 2026-12-30-lxc-storage-review.
+- name: Allow root to map uid 1028 into containers
+  ansible.builtin.lineinfile:
+    path: /etc/subuid
+    line: "root:1028:1"
+
+- name: Allow root to map gid 100 into containers
+  ansible.builtin.lineinfile:
+    path: /etc/subgid
+    line: "root:100:1"

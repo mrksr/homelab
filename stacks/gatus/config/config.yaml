@@ -535,3 +535,33 @@ external-endpoints:
       - type: mattermost
         # One failure per missed 10 minute window, so 3 is 30 minutes.
         failure-threshold: 3
+  # vzdump on proxmox posts success=true or false after each 2 h run (PVE webhook notification target).
+  # One failure per failed run or missed 3 h window; alert after 2 in a row.
+  - name: backup-proxmox
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 3h
+    alerts:
+      - type: mattermost
+        failure-threshold: 2
+  # vzdump on proxmox-2 posts success=true or false after each 2 h run (PVE webhook notification target).
+  # One failure per failed run or missed 3 h window; alert after 2 in a row.
+  - name: backup-proxmox-2
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 3h
+    alerts:
+      - type: mattermost
+        failure-threshold: 2
+  # vzdump on proxmox-4 posts success=true or false after each 2 h run (PVE webhook notification target).
+  # One failure per failed run or missed 3 h window; alert after 2 in a row.
+  - name: backup-proxmox-4
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 3h
+    alerts:
+      - type: mattermost
+        failure-threshold: 2

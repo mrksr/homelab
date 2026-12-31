@@ -8,8 +8,9 @@ networks:
     ipv6_aliases: ['fd0d:2116:9c91:1::1/64']
     ipv6_client_address_assignment: slaac  # guests take a public and a ULA address by SLAAC (Markus, 31 Dec 2026)
     dhcpdv6_allow_slaac: true
-    dhcpd_dns_1: 10.31.101.8
+    dhcpd_dns_1: 10.31.1.8  # DNS: .8 and fe80::8 on every network with internet
     dhcpd_dns_2: 10.31.101.9
+    dhcpdv6_dns_1: fe80::8
   management:
     former_name: admin
     vlan: 100
@@ -21,12 +22,20 @@ networks:
     ipv6_setting_preference: manual
     ipv6_ra_enabled: true
     ipv6_aliases: ['fd0d:2116:9c91:100::1/64']
+    dhcpd_dns_1: 10.31.100.8
+    dhcpd_dns_2: 10.31.101.9
+    dhcpdv6_dns_auto: false
+    dhcpdv6_dns_1: fe80::8
+    dhcpdv6_dns_2: ''
   services:
     vlan: 101
     ip_subnet: 10.31.101.1/24
     ipv6_aliases: ['fd0d:2116:9c91:101::1/64']
     ipv6_client_address_assignment: slaac  # guests take a public and a ULA address by SLAAC (Markus, 31 Dec 2026)
     dhcpdv6_allow_slaac: true
+    dhcpd_dns_1: 10.31.101.8
+    dhcpd_dns_2: 10.31.101.9
+    dhcpdv6_dns_1: fe80::8
   edge-hetzner:
     former_name: services-hetzner
     vlan: 102
@@ -35,6 +44,8 @@ networks:
     former_name: privacy
     vlan: 103
     ip_subnet: 10.31.103.1/24
+    dhcpd_dns_1: 10.31.103.8
+    dhcpd_dns_2: 10.31.101.9
   test:
     vlan: 104
     ip_subnet: 10.31.104.1/24

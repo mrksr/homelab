@@ -101,11 +101,17 @@ def plan(u: UniFi):
     nets = u.get(PATHS["networks"])
     ids = {f"net:{n['name']}": n["_id"] for n in nets}
     ids |= {f"zone:{z['name']}": z["_id"] for z in u.get(PATHS["zones"])}
+    for name, w in (want.get("networks") or {}).items():  # new names resolve before the rename is applied
+        if w.get("former_name") and f"net:{w['former_name']}" in ids:
+            ids.setdefault(f"net:{name}", ids[f"net:{w['former_name']}"])
     for kind, (list_path, _, key) in KINDS.items():
         live = {o[key]: o for o in (nets if kind == "networks" else u.get(list_path))}
         for name, w in (want.get(kind) or {}).items():
-            w = resolve(w, ids)
-            cur = live.get(name)
+            w = resolve(dict(w), ids)
+            former = w.pop("former_name", None)  # a rename: find the object by its old name
+            cur = live.get(name) or live.get(former)
+            if cur is not None and cur.get(key) != name:
+                w[key] = name
             new = merge(cur or {key: name}, w)
             diff = [k for k in w if cur is None or cur.get(k) != new.get(k)]
             yield kind, name, cur, new, diff

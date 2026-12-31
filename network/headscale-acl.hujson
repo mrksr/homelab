@@ -1,0 +1,39 @@
+// Headscale ACL for the tailnet, deployed to /etc/headscale/acl.hujson in LXC 111 on zfix by
+// ansible/playbooks/headscale-acl.yml. Admins reach everything; other users reach what a Default device at home
+// reaches (claude-cowork 2026-12-31-network-segmentation/networks.md, Firewall). The subnet routers rewrite sources
+// to their own address, so this file is the only place where users are told apart.
+{
+  "groups": {
+    "group:admin": ["markus@"],
+    "group:users": ["hannah@", "fnuecke@", "markus2@"],
+  },
+  "hosts": {
+    "caddy": "10.31.101.20/32",       // moves to 10.31.102.20 with the home edge VLAN
+    "caddy-next": "10.31.102.20/32",
+    "caddy-zfix": "10.10.1.20/32",
+    "mailcow": "10.31.102.30/32",     // moves to 10.31.104.30
+    "mailcow-next": "10.31.104.30/32",
+    "dns-proxy": "10.31.101.9/32",
+    "jellyfin": "10.31.101.197/32",
+    "hassio": "10.31.101.5/32",
+    "nas": "10.31.101.10/32",
+    "ts-dns": "100.64.0.8/32",        // MagicDNS global nameserver
+    "ts-dns-proxy": "100.64.0.9/32",  // MagicDNS split DNS for .internal and .zfix
+    "ts-zetflix": "100.64.0.5/32",
+  },
+  "acls": [
+    {"action": "accept", "src": ["group:admin"], "dst": ["*:*"]},
+    {"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"]},
+    {"action": "accept", "src": ["group:users"], "dst": [
+      "ts-dns:53", "ts-dns-proxy:53", "dns-proxy:53",
+      "caddy:80,443", "caddy-next:80,443", "caddy-zfix:80,443",
+      "mailcow:443,465,587,993", "mailcow-next:443,465,587,993",
+      "jellyfin:8096", "ts-zetflix:8096",
+      "hassio:8123",
+      "nas:445,5000,5001",
+      "autogroup:internet:*",
+    ]},
+    // Server nodes owned by the zfix user (subnet routers, DNS, zetflix) may talk among themselves.
+    {"action": "accept", "src": ["zfix@"], "dst": ["zfix@:*"]},
+  ],
+}

@@ -1,0 +1,24 @@
+- name: Headscale ACL from network/headscale-acl.hujson
+  hosts: headscale
+  gather_facts: false
+  tasks:
+    - name: Check the ACL with Headscale before installing it
+      ansible.builtin.copy:
+        src: ../../network/headscale-acl.hujson
+        dest: /etc/headscale/acl.hujson
+        mode: "0644"
+        validate: headscale policy check --file %s
+      notify: Restart headscale
+
+    - name: Point Headscale at the ACL file
+      ansible.builtin.replace:
+        path: /etc/headscale/config.yaml
+        regexp: '^(policy:\n(?:  #.*\n|\n)*  mode: file\n(?:  #.*\n|\n)*  path: )""$'
+        replace: '\1/etc/headscale/acl.hujson'
+      notify: Restart headscale
+
+  handlers:
+    - name: Restart headscale
+      ansible.builtin.systemd_service:
+        name: headscale
+        state: restarted

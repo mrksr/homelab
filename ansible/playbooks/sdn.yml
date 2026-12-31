@@ -1,0 +1,34 @@
+# Proxmox SDN of the home cluster (lives in /etc/pve/sdn, so one node is enough). Creates what is missing and applies;
+# it does not delete VNets that are not listed. Names: claude-cowork 2026-12-31-network-segmentation/networks.md.
+- name: SDN zone and VNets of the home cluster
+  hosts: proxmox.internal
+  gather_facts: false
+  vars:
+    sdn_zone: {name: marwang, bridge: vmbr0}
+    sdn_vnets:
+      - {vnet: services, tag: 101}
+      - {vnet: hetzner, tag: 102, alias: edge-hetzner}
+      - {vnet: mullvad, tag: 103, alias: services-mullvad}
+  tasks:
+    - name: Read the SDN config
+      ansible.builtin.command: cat /etc/pve/sdn/zones.cfg /etc/pve/sdn/vnets.cfg
+      register: sdn_cfg
+      changed_when: false
+
+    - name: Zone
+      ansible.builtin.command: >-
+        pvesh create /cluster/sdn/zones --zone {{ sdn_zone.name }} --type vlan --bridge {{ sdn_zone.bridge }} --ipam pve
+      when: ("vlan: " ~ sdn_zone.name) not in sdn_cfg.stdout_lines
+      notify: Apply SDN
+
+    - name: VNets
+      ansible.builtin.command: >-
+        pvesh create /cluster/sdn/vnets --vnet {{ item.vnet }} --zone {{ sdn_zone.name }} --tag {{ item.tag }}
+        {{ ('--alias ' ~ item.alias) if item.alias is defined else '' }}
+      loop: "{{ sdn_vnets }}"
+      when: ("vnet: " ~ item.vnet) not in sdn_cfg.stdout_lines
+      notify: Apply SDN
+
+  handlers:
+    - name: Apply SDN
+      ansible.builtin.command: pvesh set /cluster/sdn

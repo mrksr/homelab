@@ -5,11 +5,19 @@
 networks:
   Default:
     ip_subnet: 10.31.1.1/24
+    ipv6_aliases: ['fd0d:2116:9c91:1::1/64']
     dhcpd_dns_1: 10.31.101.8
     dhcpd_dns_2: 10.31.101.9
   admin:
     vlan: 100
     ip_subnet: 10.31.100.1/24
+    # A static ULA through the API is stored but not applied (tested on VLAN 104, 31 Dec 2026), so management takes
+    # the provider prefix (no SLAAC; the nodes run no DHCPv6 client) and carries its ULA as an alias.
+    ipv6_interface_type: pd
+    ipv6_pd_interface: wan
+    ipv6_setting_preference: manual
+    ipv6_ra_enabled: true
+    ipv6_aliases: ['fd0d:2116:9c91:100::1/64']
   services:
     vlan: 101
     ip_subnet: 10.31.101.1/24

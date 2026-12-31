@@ -1,0 +1,29 @@
+# Komodo stack: UniFi Network backups (.unf, rotated) and its config as JSON in git. Set the variables in the
+# stack's environment (see config.example.env); optional ones fall back to the defaults in unifi_backup.py.
+# The volume lives on LXC 131's rootfs, which vzdump backs up to PBS every 2 h.
+services:
+  unifi-backup:
+    build: .
+    restart: unless-stopped
+    environment:
+      - UNIFI_URL
+      - UNIFI_USER
+      - UNIFI_PASS
+      - UNIFI_SITE
+      - GIT_URL
+      - GIT_USER
+      - GIT_TOKEN
+      - GIT_BRANCH
+      - INTERVAL
+      - BACKUP_MAX_AGE_DAYS
+      - KEEP_WITHIN_HOURS
+      - KEEP_DAILY
+      - KEEP_WEEKLY
+      - KEEP_MONTHLY
+      - HEARTBEAT_URL
+      - HEARTBEAT_TOKEN
+    volumes:
+      - data:/data
+
+volumes:
+  data:

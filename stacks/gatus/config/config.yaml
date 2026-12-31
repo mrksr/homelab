@@ -588,6 +588,16 @@ external-endpoints:
       - type: mattermost
         # One failure per missed 10 minute window, so 3 is 30 minutes.
         failure-threshold: 3
+  # unifi-backup on komodo-marwang posts success=true or false after each 3 h run.
+  # One failure per failed run or missed 4 h window; alert after 2 in a row.
+  - name: unifi-backup
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 4h
+    alerts:
+      - type: mattermost
+        failure-threshold: 2
   # vzdump on proxmox posts success=true or false after each 2 h run (PVE webhook notification target).
   # One failure per failed run or missed 3 h window; alert after 2 in a row.
   - name: backup-proxmox

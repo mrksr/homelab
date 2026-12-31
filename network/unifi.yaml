@@ -88,7 +88,252 @@ routes:
       - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
     target_devices: [{network_id: net:services-mullvad, type: NETWORK}]
 
+zones:  # Internal is the clients zone (Default); networks move in a second apply, once the policies below exist
+  Management: {network_ids: ['net:management']}
+  Services: {network_ids: ['net:services', 'net:services-mullvad']}
+  Edge: {network_ids: ['net:edge-hetzner']}
+
 policies:
+  # Interim: everything that crossed zones before still passes, logged, until a week of logs sets the matrix
+  # in claude-cowork 2026-12-31-network-segmentation/networks.md (Firewall). Markus, 31 Dec 2026.
+  Interim allow Internal to Management:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Internal to Services:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Internal to Edge:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Management to Internal:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Management to Management:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Management to Services:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Management to Edge:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Services to Internal:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Services to Management:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Services to Services:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Services to Edge:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Edge to Internal:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Internal', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Edge to Management:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Management', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Edge to Services:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Interim allow Edge to Edge:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: true
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Allow Inbound zfix.org Wireguard to Services:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: false
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+  Allow Inbound zfix.org Wireguard to Edge:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    ip_version: BOTH
+    logging: false
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
   Allow Inbound zfix.org Wireguard:
     action: ALLOW
     enabled: true
@@ -127,7 +372,7 @@ policies:
       match_opposite_ips: false
       match_opposite_ports: false
     destination:
-      zone_id: zone:Internal
+      zone_id: zone:Management
       matching_target: IP
       matching_target_type: SPECIFIC
       ips: [10.31.100.11, 10.31.100.12, 10.31.100.14]

@@ -70,7 +70,8 @@ PATHS = {"networks": V1 + "rest/networkconf", "routes": V2 + "trafficroutes", "z
          "devices": V1 + "stat/device", "clients": V1 + "stat/sta", "users": V1 + "rest/user", "portconf": V1 + "rest/portconf"}
 
 
-KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field)
+KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field); zones first, so policies find them
+    "zones": (PATHS["zones"], PATHS["zones"] + "/{id}", "name"),
     "networks": (PATHS["networks"], PATHS["networks"] + "/{id}", "name"),
     "routes": (PATHS["routes"], PATHS["routes"] + "/{id}", "description"),
     "policies": (PATHS["policies"], PATHS["policies"] + "/{id}", "name"),
@@ -85,7 +86,7 @@ def resolve(o, ids: dict):
     if isinstance(o, list):
         return [resolve(v, ids) for v in o]
     if isinstance(o, str) and o.split(":", 1)[0] in ("net", "zone") and ":" in o:
-        return ids[o]
+        return ids.get(o, o)  # unknown until an earlier kind of the same apply creates it
     return o
 
 
@@ -99,13 +100,13 @@ def merge(live: dict, want: dict) -> dict:
 def plan(u: UniFi):
     """Yield (kind, name, live object or None, merged object, list of differing keys) for unifi.yaml."""
     want = yaml.safe_load((ROOT / "network/unifi.yaml").read_text())
-    nets = u.get(PATHS["networks"])
-    ids = {f"net:{n['name']}": n["_id"] for n in nets}
-    ids |= {f"zone:{z['name']}": z["_id"] for z in u.get(PATHS["zones"])}
-    for name, w in (want.get("networks") or {}).items():  # new names resolve before the rename is applied
-        if w.get("former_name") and f"net:{w['former_name']}" in ids:
-            ids.setdefault(f"net:{name}", ids[f"net:{w['former_name']}"])
-    for kind, (list_path, _, key) in KINDS.items():
+    for kind, (list_path, _, key) in KINDS.items():  # ids are read again per kind, after the kinds before it
+        nets = u.get(PATHS["networks"])
+        ids = {f"net:{n['name']}": n["_id"] for n in nets}
+        ids |= {f"zone:{z['name']}": z["_id"] for z in u.get(PATHS["zones"])}
+        for name, w in (want.get("networks") or {}).items():  # new names resolve before the rename is applied
+            if w.get("former_name") and f"net:{w['former_name']}" in ids:
+                ids.setdefault(f"net:{name}", ids[f"net:{w['former_name']}"])
         live = {o[key]: o for o in (nets if kind == "networks" else u.get(list_path))}
         for name, w in (want.get(kind) or {}).items():
             w = resolve(dict(w), ids)
@@ -114,7 +115,8 @@ def plan(u: UniFi):
             if cur is not None and cur.get(key) != name:
                 w[key] = name
             new = merge(cur or {key: name}, w)
-            diff = [k for k in w if cur is None or cur.get(k) != new.get(k)]
+            same = lambda k: (sorted(cur.get(k) or []) == sorted(new.get(k) or [])) if k == "network_ids" else cur.get(k) == new.get(k)
+            diff = [k for k in w if cur is None or not same(k)]
             yield kind, name, cur, new, diff
 
 
@@ -131,10 +133,12 @@ def check(u: UniFi) -> int:
 
 def apply(u: UniFi) -> int:
     done = 0
-    for kind, name, cur, new, diff in list(plan(u)):
+    for kind, name, cur, new, diff in plan(u):
         if not diff:
             continue
         list_path, one_path, _ = KINDS[kind]
+        if kind == "zones":  # the zone API refuses the read-only fields it returns
+            new = {k: v for k, v in new.items() if k not in ("attr_no_edit", "cloud_template", "zone_key", "external_id", "default_zone")}
         if cur is None:
             u.req("POST", list_path, new)
         else:

@@ -1,0 +1,6 @@
+# Network of this node, rendered by role node-network into /etc/network/interfaces.
+node_nic: eno1
+node_nic_offload_off: true
+node_wifi: wlp0s20f3
+node_management_address: 10.31.100.12
+node_services_leg: ""  # 10.31.101.12 once DSM's NFS permissions allow it

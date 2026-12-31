@@ -1,0 +1,40 @@
+# Written by homelab ansible (role node-network) from inventory/host_vars/{{ inventory_hostname }}.yml. Edit there,
+# not here or in the PVE network UI. SDN networks live in /etc/pve/sdn and come in through interfaces.d/sdn.
+
+auto lo
+iface lo inet loopback
+
+iface {{ node_nic }} inet manual
+{% if node_nic_offload_off %}
+	post-up /usr/sbin/ethtool -K {{ node_nic }} tx off rx off
+{% endif %}
+iface {{ node_nic }}.100 inet manual
+
+auto admin
+iface admin inet static
+	address {{ node_management_address }}/24
+	gateway 10.31.100.1
+	bridge-ports {{ node_nic }}.100
+	bridge-stp off
+	bridge-fd 0
+
+auto vmbr0
+iface vmbr0 inet manual
+	bridge-ports {{ node_nic }}
+	bridge-stp off
+	bridge-fd 0
+iface vmbr0 inet6 manual
+	post-up /usr/sbin/sysctl net.ipv6.conf.vmbr0.forwarding=1
+
+iface {{ node_wifi }} inet manual
+{% if node_services_leg %}
+
+# Leg on services used only for the NAS, so NFS is switched instead of routed through UniFi (decision storage-lag,
+# Markus, 31 Dec 2026). The address goes on the SDN bridge `services`; ifupdown2 merges this with interfaces.d/sdn.
+iface services inet static
+	address {{ node_services_leg }}/32
+	post-up ip route replace 10.31.101.10/32 dev services src {{ node_services_leg }}
+	pre-down ip route del 10.31.101.10/32 dev services || true
+{% endif %}
+
+source /etc/network/interfaces.d/*

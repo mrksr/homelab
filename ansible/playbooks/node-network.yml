@@ -1,0 +1,6 @@
+- name: Network of the home Proxmox nodes
+  hosts: home_nodes
+  serial: 1
+  gather_facts: false
+  roles:
+    - node-network

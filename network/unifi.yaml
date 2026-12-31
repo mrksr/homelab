@@ -74,6 +74,19 @@ routes:
     matching_target: INTERNET
     kill_switch_enabled: true
     target_devices: [{network_id: net:edge-hetzner, type: NETWORK}]
+  services-mullvad to zfix:  # the Mullvad route above would otherwise take zfix's ranges too (logs, Gatus)
+    enabled: true
+    network_id: net:zfix.org Wireguard
+    matching_target: IP
+    kill_switch_enabled: false
+    next_hop: ''
+    domains: []
+    ip_addresses: []
+    regions: []
+    ip_ranges:
+      - {ip_start: 10.10.0.0, ip_stop: 10.10.255.255, ip_version: v4}
+      - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
+    target_devices: [{network_id: net:services-mullvad, type: NETWORK}]
 
 policies:
   Allow Inbound zfix.org Wireguard:

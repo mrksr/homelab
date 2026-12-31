@@ -18,7 +18,7 @@
     - name: Zone
       ansible.builtin.command: >-
         pvesh create /cluster/sdn/zones --zone {{ sdn_zone.name }} --type vlan --bridge {{ sdn_zone.bridge }} --ipam pve
-      when: ("vlan: " ~ sdn_zone.name) not in sdn_cfg.stdout_lines
+      when: "('vlan: ' ~ sdn_zone.name) not in sdn_cfg.stdout_lines"
       notify: Apply SDN
 
     - name: VNets
@@ -26,7 +26,7 @@
         pvesh create /cluster/sdn/vnets --vnet {{ item.vnet }} --zone {{ sdn_zone.name }} --tag {{ item.tag }}
         {{ ('--alias ' ~ item.alias) if item.alias is defined else '' }}
       loop: "{{ sdn_vnets }}"
-      when: ("vnet: " ~ item.vnet) not in sdn_cfg.stdout_lines
+      when: "('vnet: ' ~ item.vnet) not in sdn_cfg.stdout_lines"
       notify: Apply SDN
 
   handlers:

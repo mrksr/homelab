@@ -13,6 +13,7 @@ networks:
   services:
     vlan: 101
     ip_subnet: 10.31.101.1/24
+    ipv6_aliases: ['fd0d:2116:9c91:101::1/64']
   services-hetzner:
     vlan: 102
     ip_subnet: 10.31.102.1/24

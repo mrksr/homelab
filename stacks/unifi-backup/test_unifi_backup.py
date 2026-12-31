@@ -83,8 +83,13 @@ def test_unf_round_trip_and_check():
     assert ub.check_unf(unf) == "11.2.51"
 
 
+def test_check_accepts_network_11_backup():
+    z = make_zip({"version": b"11.2.51", "db-config.jsonl.gz": gzip.compress(b'{"a": 1}\n' * 500)})
+    assert ub.check_unf(ub.encrypt_unf(z)) == "11.2.51"
+
+
 def test_check_rejects_backup_without_database():
-    with pytest.raises(ValueError, match="no db.gz"):
+    with pytest.raises(ValueError, match="no config database"):
         ub.check_unf(ub.encrypt_unf(make_zip({"version": b"11.2.51"})))
 
 

@@ -297,14 +297,18 @@ def encrypt_unf(zip_bytes: bytes) -> bytes:
 
 
 def check_unf(data: bytes) -> str:
-    """Raise unless the .unf holds a readable database; return the Network version it was made with."""
+    """Raise unless the .unf holds a readable config database; return the Network version it was made with.
+
+    Up to Network 10 the database is a MongoDB dump (db.gz); Network 11 stores PostgreSQL tables as JSON lines
+    (db-config.jsonl.gz, seen on 11.2.51)."""
     with zipfile.ZipFile(io.BytesIO(decrypt_unf(data))) as z:
         names = set(z.namelist())
-        if "db.gz" not in names:
-            raise ValueError(f"backup has no db.gz (files: {sorted(names)})")
-        db = gzip.decompress(z.read("db.gz"))
+        db_name = next((n for n in ("db-config.jsonl.gz", "db.gz") if n in names), None)
+        if not db_name:
+            raise ValueError(f"backup has no config database (files: {', '.join(sorted(names))[:300]})")
+        db = gzip.decompress(z.read(db_name))
         if len(db) < 1000:
-            raise ValueError(f"backup database is only {len(db)} bytes")
+            raise ValueError(f"backup database {db_name} is only {len(db)} bytes")
         return z.read("version").decode().strip() if "version" in names else "unknown"
 
 

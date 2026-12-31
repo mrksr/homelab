@@ -19,7 +19,7 @@ Backs up the UniFi Network app on the UDR Ultra (10.31.1.1) every 3 hours, for t
 2. Commits when anything changed and pushes (pending commits are pushed on every run).
 3. Takes a `.unf` (`cmd/backup`, `days: 0`, no statistics) when the config changed, when none exists, or when the
    newest is older than `BACKUP_MAX_AGE_DAYS` (7), because the JSON does not cover everything. The file is decrypted
-   and its database read before it is kept: `2026-12-31T030000Z_network-11.2.51.unf`.
+   and its config database (`db-config.jsonl.gz` on Network 11, `db.gz` before) read before it is kept: `2026-12-31T030000Z_network-11.2.51.unf`.
 4. Rotates: every `.unf` of the last 24 h, plus the newest of each of the last 5 days, 2 ISO weeks, and 2 months that
    have one (`KEEP_*`, restic's semantics). Git history is never rotated.
 5. Posts a heartbeat to Gatus (`unifi-backup`): success after a full run, failure with the error otherwise.
@@ -45,7 +45,7 @@ Runs are aligned to the clock (00:00, 03:00, ... UTC) plus one at container star
 uv run pytest -q
 set -a; . ./.env; set +a
 uv run unifi_backup.py --dry-run          # exports and lists the files, writes nothing (a read-only user is enough)
-uv run unifi_backup.py --decrypt x.unf x.zip   # look inside a backup: version, db.gz (BSON), system.properties
+uv run unifi_backup.py --decrypt x.unf x.zip   # look inside a backup: version, db-config.jsonl.gz, system.properties
 ```
 
 ## Restore

@@ -1,8 +1,14 @@
 # The node's whole /etc/network/interfaces, so a reinstalled node gets the same network. Variables per node are in
-# inventory/host_vars/<node>.yml; node_services_leg stays empty until DSM allows the leg addresses.
+# inventory/host_vars/<node>.yml. The file is written as interfaces.next and applied by node-network-apply.
+- name: Script that applies the next interfaces file
+  ansible.builtin.copy:
+    src: node-network-apply
+    dest: /usr/local/sbin/node-network-apply
+    mode: "0755"
+
 - name: Network interfaces
   ansible.builtin.template:
     src: interfaces.j2
-    dest: /etc/network/interfaces
+    dest: /etc/network/interfaces.next
     mode: "0644"
   notify: Reload network

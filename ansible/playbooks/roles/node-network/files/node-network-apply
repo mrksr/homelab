@@ -1,0 +1,12 @@
+#!/bin/sh
+# Applies /etc/network/interfaces.next (written by homelab ansible, role node-network). Interfaces that the new file
+# drops are taken down while the old file is still in place: ifreload alone leaves a dropped bridge holding its
+# address, and fails if the bridge is deleted by hand first (both seen 31 Dec 2026).
+cur=/etc/network/interfaces next=/etc/network/interfaces.next
+if ! cmp -s "$cur" "$next"; then
+	for i in $(sed -n 's/^auto //p' "$cur"); do
+		grep -q "^auto $i\$" "$next" || ifdown "$i"
+	done
+	cp "$next" "$cur"
+fi
+ifreload -a

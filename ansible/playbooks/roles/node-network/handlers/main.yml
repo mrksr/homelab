@@ -1,3 +1,4 @@
+# Detached, so the reload finishes even if it drops this SSH session.
 - name: Reload network
-  ansible.builtin.command: ifreload -a
+  ansible.builtin.command: systemd-run --quiet --collect --unit=node-network-reload /usr/local/sbin/node-network-apply
   changed_when: true

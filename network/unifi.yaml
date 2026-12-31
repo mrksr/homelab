@@ -6,6 +6,8 @@ networks:
   Default:
     ip_subnet: 10.31.1.1/24
     ipv6_aliases: ['fd0d:2116:9c91:1::1/64']
+    ipv6_client_address_assignment: slaac  # guests take a public and a ULA address by SLAAC (Markus, 31 Dec 2026)
+    dhcpdv6_allow_slaac: true
     dhcpd_dns_1: 10.31.101.8
     dhcpd_dns_2: 10.31.101.9
   management:
@@ -23,6 +25,8 @@ networks:
     vlan: 101
     ip_subnet: 10.31.101.1/24
     ipv6_aliases: ['fd0d:2116:9c91:101::1/64']
+    ipv6_client_address_assignment: slaac  # guests take a public and a ULA address by SLAAC (Markus, 31 Dec 2026)
+    dhcpdv6_allow_slaac: true
   edge-hetzner:
     former_name: services-hetzner
     vlan: 102
@@ -107,3 +111,15 @@ policies:
       port: "8006"
       match_opposite_ips: false
       match_opposite_ports: false
+
+# Fixed IPv4 leases, only where something depends on the address (Markus, 31 Dec 2026: everything else uses
+# hostnames and may change address). jellyfin and HA are named by address in network/headscale-acl.hujson.
+clients:
+  'bc:24:11:49:f6:3c': {use_fixedip: true, fixed_ip: 10.31.1.20, network_id: 'net:Default'}  # caddy-default
+  'bc:24:11:de:f3:db': {use_fixedip: true, fixed_ip: 10.31.1.171, network_id: 'net:Default'}  # homeassistant-default
+  'bc:24:11:ec:30:1a': {use_fixedip: true, fixed_ip: 10.31.101.3, network_id: 'net:services'}  # pbs
+  'bc:24:11:31:03:a8': {use_fixedip: true, fixed_ip: 10.31.101.9, network_id: 'net:services'}  # dns-proxy
+  'bc:24:11:c1:fd:f4': {use_fixedip: true, fixed_ip: 10.31.101.20, network_id: 'net:services'}  # caddy
+  'bc:24:11:e7:89:9b': {use_fixedip: true, fixed_ip: 10.31.101.79, network_id: 'net:services'}  # netboot-xyz
+  'bc:24:11:a9:4b:51': {use_fixedip: true, fixed_ip: 10.31.101.197, network_id: 'net:services'}  # jellyfin
+  'bc:24:11:20:b2:d4': {use_fixedip: true, fixed_ip: 10.31.102.30, network_id: 'net:edge-hetzner'}  # mailcow

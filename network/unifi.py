@@ -70,9 +70,9 @@ PATHS = {"networks": V1 + "rest/networkconf", "routes": V2 + "trafficroutes", "z
          "devices": V1 + "stat/device", "clients": V1 + "stat/sta", "users": V1 + "rest/user", "portconf": V1 + "rest/portconf"}
 
 
-KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field); zones first, so policies find them
+KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field); in order: zones name networks,
+    "networks": (PATHS["networks"], PATHS["networks"] + "/{id}", "name"),  # policies name zones
     "zones": (PATHS["zones"], PATHS["zones"] + "/{id}", "name"),
-    "networks": (PATHS["networks"], PATHS["networks"] + "/{id}", "name"),
     "routes": (PATHS["routes"], PATHS["routes"] + "/{id}", "description"),
     "policies": (PATHS["policies"], PATHS["policies"] + "/{id}", "name"),
     "clients": (PATHS["users"], PATHS["users"] + "/{id}", "mac"),

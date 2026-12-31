@@ -44,6 +44,37 @@ networks:
     dhcpd_stop: 10.31.104.200
     dhcpd_dns_1: 10.31.104.8
     dhcpd_dns_2: ''
+  edge:  # proxies reachable from outside: home Caddy (Markus, 31 Dec 2026)
+    purpose: corporate
+    networkgroup: LAN
+    vlan_enabled: true
+    vlan: 102
+    ip_subnet: 10.31.102.1/24
+    dhcpd_enabled: true
+    dhcpd_start: 10.31.102.100
+    dhcpd_stop: 10.31.102.200
+    dhcpd_leasetime: 86400
+    dhcpd_dns_enabled: true
+    dhcpd_dns_1: 10.31.102.8
+    dhcpd_dns_2: 10.31.101.9
+    internet_access_enabled: true
+    gateway_type: default
+    setting_preference: manual
+    ipv6_interface_type: pd
+    ipv6_pd_interface: wan
+    ipv6_pd_auto_prefixid_enabled: true
+    ipv6_setting_preference: manual
+    ipv6_ra_enabled: true
+    ipv6_ra_priority: high
+    ipv6_pd_start: '::1000'
+    ipv6_pd_stop: '::2000'
+    ipv6_ra_preferred_lifetime: '14400'
+    dhcpdv6_leasetime: 86400
+    ipv6_client_address_assignment: slaac
+    dhcpdv6_allow_slaac: true
+    dhcpdv6_dns_auto: false
+    dhcpdv6_dns_1: fe80::8
+    ipv6_aliases: ['fd0d:2116:9c91:102::1/64']
   services-mullvad:
     former_name: privacy
     vlan: 103
@@ -92,7 +123,7 @@ routes:
 zones:  # Internal is the clients zone (Default); networks move in a second apply, once the policies below exist
   Management: {network_ids: ['net:management']}
   Services: {network_ids: ['net:services', 'net:services-mullvad']}
-  Edge: {network_ids: ['net:edge-hetzner']}
+  Edge: {network_ids: ['net:edge', 'net:edge-hetzner']}
 
 policies:
   # Interim: everything that crossed zones before still passes, logged, until a week of logs sets the matrix

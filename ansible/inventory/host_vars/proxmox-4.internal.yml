@@ -3,4 +3,4 @@ node_nic: eno1
 node_nic_offload_off: true
 node_wifi: wlp0s20f3
 node_management_address: 10.31.100.14
-node_services_leg: ""  # 10.31.101.14 once DSM's NFS permissions allow it
+node_services_leg: 10.31.101.14  # DSM NFS permissions added by Markus, 31 Dec 2026

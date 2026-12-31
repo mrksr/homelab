@@ -34,6 +34,11 @@ iface {{ node_wifi }} inet manual
 iface services inet static
 	address {{ node_services_leg }}/32
 	post-up ip route replace 10.31.101.10/32 dev services src {{ node_services_leg }}
+	# Connections from the management address (mounts made before the leg) keep their path through UniFi.
+	post-up ip route replace 10.31.100.0/24 dev admin table 100
+	post-up ip route replace default via 10.31.100.1 dev admin table 100
+	post-up ip rule add from {{ node_management_address }} lookup 100 priority 100 || true
+	pre-down ip rule del priority 100 || true
 	pre-down ip route del 10.31.101.10/32 dev services || true
 {% endif %}
 

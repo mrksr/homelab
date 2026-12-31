@@ -329,7 +329,7 @@ tube.h.zfix.org {
 	import simple komodo-marwang.internal:3011
 }
 
-# qBittorrent skips its login for Caddy's address only (AuthSubnetWhitelist 10.31.101.20/32, reverse proxy
+# qBittorrent skips its login for Caddy's addresses only (AuthSubnetWhitelist 10.31.101.20/32, 10.31.102.20/32; reverse proxy
 # support off), so opened directly it still asks for its password.
 torrent.h.zfix.org {
 	import auth_proxy_admin

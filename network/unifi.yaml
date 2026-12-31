@@ -38,17 +38,18 @@ networks:
     dhcpdv6_dns_1: fe80::8
   edge-hetzner:
     former_name: services-hetzner
-    vlan: 102
-    ip_subnet: 10.31.102.1/24
+    vlan: 104
+    ip_subnet: 10.31.104.1/24
+    dhcpd_start: 10.31.104.100
+    dhcpd_stop: 10.31.104.200
+    dhcpd_dns_1: 10.31.104.8
+    dhcpd_dns_2: ''
   services-mullvad:
     former_name: privacy
     vlan: 103
     ip_subnet: 10.31.103.1/24
     dhcpd_dns_1: 10.31.103.8
     dhcpd_dns_2: 10.31.101.9
-  test:
-    vlan: 104
-    ip_subnet: 10.31.104.1/24
   test-2:
     vlan: 105
     ip_subnet: 10.31.105.1/24
@@ -391,4 +392,4 @@ clients:
   'bc:24:11:c1:fd:f4': {use_fixedip: true, fixed_ip: 10.31.101.20, network_id: 'net:services'}  # caddy
   'bc:24:11:e7:89:9b': {use_fixedip: true, fixed_ip: 10.31.101.79, network_id: 'net:services'}  # netboot-xyz
   'bc:24:11:a9:4b:51': {use_fixedip: true, fixed_ip: 10.31.101.197, network_id: 'net:services'}  # jellyfin
-  'bc:24:11:20:b2:d4': {use_fixedip: true, fixed_ip: 10.31.102.30, network_id: 'net:edge-hetzner'}  # mailcow
+  'bc:24:11:20:b2:d4': {use_fixedip: true, fixed_ip: 10.31.104.30, network_id: 'net:edge-hetzner'}  # mailcow

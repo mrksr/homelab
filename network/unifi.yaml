@@ -424,3 +424,10 @@ clients:
   'bc:24:11:e7:89:9b': {use_fixedip: true, fixed_ip: 10.31.101.79, network_id: 'net:services'}  # netboot-xyz
   'bc:24:11:a9:4b:51': {use_fixedip: true, fixed_ip: 10.31.101.197, network_id: 'net:services'}  # jellyfin
   'bc:24:11:20:b2:d4': {use_fixedip: true, fixed_ip: 10.31.104.30, network_id: 'net:edge-hetzner'}  # mailcow
+
+# Setting groups of rest/setting by key; only the listed keys are compared and set.
+settings:
+  mdns:  # reflect mDNS between Default and services only (set in the UI by Markus, 31 Dec 2026; the API value is "some")
+    mode: all
+    enabled_for: some
+    enabled_for_network_ids: ['net:Default', 'net:services']

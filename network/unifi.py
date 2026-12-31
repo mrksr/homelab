@@ -76,6 +76,7 @@ KINDS = {  # unifi.yaml section: (list path, path for one object by id, name fie
     "routes": (PATHS["routes"], PATHS["routes"] + "/{id}", "description"),
     "policies": (PATHS["policies"], PATHS["policies"] + "/{id}", "name"),
     "clients": (PATHS["users"], PATHS["users"] + "/{id}", "mac"),
+    "settings": (PATHS["settings"], PATHS["settings"] + "/{name}/{id}", "key"),  # existing groups only, never created
 }
 
 
@@ -115,7 +116,7 @@ def plan(u: UniFi):
             if cur is not None and cur.get(key) != name:
                 w[key] = name
             new = merge(cur or {key: name}, w)
-            same = lambda k: (sorted(cur.get(k) or []) == sorted(new.get(k) or [])) if k == "network_ids" else cur.get(k) == new.get(k)
+            same = lambda k: (sorted(cur.get(k) or []) == sorted(new.get(k) or [])) if k.endswith("network_ids") else cur.get(k) == new.get(k)
             diff = [k for k in w if cur is None or not same(k)]
             yield kind, name, cur, new, diff
 
@@ -142,7 +143,7 @@ def apply(u: UniFi) -> int:
         if cur is None:
             u.req("POST", list_path, new)
         else:
-            u.req("PUT", one_path.format(id=cur["_id"]), new)
+            u.req("PUT", one_path.format(id=cur["_id"], name=name), new)
         print(f"{'created' if cur is None else 'updated'} {kind} {name}" + ("" if cur is None else f": {', '.join(diff)}"))
         done += 1
     print(f"APPLIED {done}" if done else "CLEAN")

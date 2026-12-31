@@ -67,7 +67,7 @@ V1 = "/proxy/network/api/s/default/"
 V2 = "/proxy/network/v2/api/site/default/"
 PATHS = {"networks": V1 + "rest/networkconf", "routes": V2 + "trafficroutes", "zones": V2 + "firewall/zone",
          "policies": V2 + "firewall-policies", "settings": V1 + "rest/setting", "wlans": V1 + "rest/wlanconf",
-         "devices": V1 + "stat/device", "portconf": V1 + "rest/portconf"}
+         "devices": V1 + "stat/device", "clients": V1 + "stat/sta", "portconf": V1 + "rest/portconf"}
 
 
 KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field)

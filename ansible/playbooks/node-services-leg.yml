@@ -1,0 +1,12 @@
+- name: Nodes reach the NAS on a services leg
+  hosts: home_nodes
+  serial: 1
+  gather_facts: false
+  vars:
+    legs:  # network/addressing.yaml: the node keeps its last octet
+      proxmox.internal: 10.31.101.11
+      proxmox-2.internal: 10.31.101.12
+      proxmox-4.internal: 10.31.101.14
+    services_leg_address: "{{ legs[inventory_hostname] }}"
+  roles:
+    - node-services-leg

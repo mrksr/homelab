@@ -57,6 +57,41 @@ policies:
       zone_id: zone:External
       matching_target: IP
       ips: [10.10.0.0/16]
+    destination:  # every internal network except management; Gatus has its own rule below
+      zone_id: zone:Internal
+      matching_target: IP
+      matching_target_type: SPECIFIC
+      ips: [10.31.100.0/24]
+      match_opposite_ips: true
+  Allow zfix Gatus to PVE UI:
+    action: ALLOW
+    enabled: true
+    protocol: tcp
+    ip_version: IPV4
+    logging: false
+    create_allow_respond: true
+    connection_state_type: ALL
+    connection_states: []
+    icmp_typename: ANY
+    icmp_v6_typename: ANY
+    match_ip_sec: false
+    match_opposite_protocol: false
+    schedule: {mode: ALWAYS}
+    source:
+      zone_id: zone:External
+      matching_target: IP
+      matching_target_type: SPECIFIC
+      ips: [10.10.1.225]
+      port_matching_type: ANY
+      match_mac: false
+      match_opposite_ips: false
+      match_opposite_ports: false
     destination:
       zone_id: zone:Internal
-      matching_target: ANY
+      matching_target: IP
+      matching_target_type: SPECIFIC
+      ips: [10.31.100.11, 10.31.100.12, 10.31.100.14]
+      port_matching_type: SPECIFIC
+      port: "8006"
+      match_opposite_ips: false
+      match_opposite_ports: false

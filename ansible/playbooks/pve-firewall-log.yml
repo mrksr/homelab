@@ -1,0 +1,89 @@
+# Proxmox firewall of the home cluster in logging-only mode: everything is accepted, and new incoming connections to
+# each guest are logged to /var/log/pve-firewall.log, which a small unit passes into the journal (and so VictoriaLogs).
+# Enforcement comes later from network/policy.yaml (claude-cowork 2026-12-31-network-segmentation; Markus, 31 Dec
+# 2026: log, do not enforce).
+- name: Firewall files and NIC flags (cluster-wide, /etc/pve)
+  hosts: proxmox.internal
+  gather_facts: false
+  tasks:
+    - name: List the guests
+      ansible.builtin.command: pvesh get /cluster/resources --type vm --output-format json
+      register: guests
+      changed_when: false
+
+    - name: Guest firewall, accept all and log incoming
+      # pmxcfs refuses Ansible's temp files, owners, and modes, so files in /etc/pve are written by the shell.
+      ansible.builtin.shell: |
+        if printf '%s' "$WANT" | cmp -s - /etc/pve/firewall/{{ item.vmid }}.fw; then echo SAME; else printf '%s' "$WANT" > /etc/pve/firewall/{{ item.vmid }}.fw; echo WROTE; fi
+      environment:
+        WANT: |
+          # Managed by homelab ansible/playbooks/pve-firewall-log.yml: logging only, nothing blocked.
+          [OPTIONS]
+          enable: 1
+          policy_in: ACCEPT
+          policy_out: ACCEPT
+          log_level_in: nolog
+          log_level_out: nolog
+
+          # The default policy logs nothing when it accepts, so a rule does the logging; the first matching rule
+          # wins, so multicast and broadcast (mDNS, SSDP, DHCP) pass unlogged.
+          [RULES]
+          IN ACCEPT -dest 224.0.0.0/4
+          IN ACCEPT -dest ff00::/8
+          IN ACCEPT -dest 255.255.255.255
+          IN ACCEPT -log info
+      register: written
+      changed_when: "'WROTE' in written.stdout"
+      loop: "{{ guests.stdout | from_json | rejectattr('template', 'equalto', 1) | list }}"
+      loop_control: {label: "{{ item.vmid }}"}
+
+    - name: Firewall flag on every guest NIC
+      ansible.builtin.script: files/pve-firewall-nics.py
+      args: {executable: python3}
+      register: nics
+      changed_when: "'CHANGED 0' not in nics.stdout"
+
+    - name: Cluster firewall on, every policy ACCEPT
+      # pmxcfs refuses Ansible's temp files, owners, and modes, so files in /etc/pve are written by the shell.
+      ansible.builtin.shell: |
+        if printf '%s' "$WANT" | cmp -s - /etc/pve/firewall/cluster.fw; then echo SAME; else printf '%s' "$WANT" > /etc/pve/firewall/cluster.fw; echo WROTE; fi
+      environment:
+        WANT: |
+          # Managed by homelab ansible/playbooks/pve-firewall-log.yml: logging only, nothing blocked.
+          [OPTIONS]
+          enable: 1
+          policy_in: ACCEPT
+          policy_out: ACCEPT
+          policy_forward: ACCEPT
+          log_ratelimit: enable=1,rate=100/second,burst=200
+      register: written
+      changed_when: "'WROTE' in written.stdout"
+
+- name: Firewall log into the journal
+  hosts: home_nodes
+  gather_facts: false
+  tasks:
+    - name: Unit that follows the firewall log
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/pve-firewall-journal.service
+        content: |
+          # Managed by homelab ansible/playbooks/pve-firewall-log.yml: pvefw-logger writes only to a file.
+          [Unit]
+          Description=Pass the Proxmox firewall log into the journal
+          After=pvefw-logger.service
+
+          [Service]
+          ExecStart=/usr/bin/tail -n0 -F /var/log/pve-firewall.log
+          SyslogIdentifier=pve-firewall
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+      register: unit
+
+    - name: Unit running
+      ansible.builtin.systemd_service:
+        name: pve-firewall-journal.service
+        enabled: true
+        state: "{{ 'restarted' if unit.changed else 'started' }}"
+        daemon_reload: "{{ unit.changed }}"

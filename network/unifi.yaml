@@ -1,0 +1,62 @@
+# Desired state of the marwang UniFi router, by name. `uv run network/unifi.py check` compares only the keys listed
+# here; `apply` changes those keys and leaves every other setting as it is. "net:<name>" and "zone:<name>" stand for
+# UniFi's ids. The target layout is in claude-cowork 2026-12-31-network-segmentation/networks.md.
+
+networks:
+  Default:
+    ip_subnet: 10.31.1.1/24
+    dhcpd_dns_1: 10.31.101.8
+    dhcpd_dns_2: 10.31.101.9
+  admin:
+    vlan: 100
+    ip_subnet: 10.31.100.1/24
+  services:
+    vlan: 101
+    ip_subnet: 10.31.101.1/24
+  services-hetzner:
+    vlan: 102
+    ip_subnet: 10.31.102.1/24
+  privacy:
+    vlan: 103
+    ip_subnet: 10.31.103.1/24
+  test:
+    vlan: 104
+    ip_subnet: 10.31.104.1/24
+  test-2:
+    vlan: 105
+    ip_subnet: 10.31.105.1/24
+
+routes:
+  zfix Upstream:
+    enabled: true
+    network_id: net:zfix.org Wireguard
+    matching_target: IP
+    kill_switch_enabled: false
+    ip_ranges:
+      - {ip_start: 10.10.0.0, ip_stop: 10.10.255.255, ip_version: v4}
+      - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
+  Privacy through Mullvad:
+    enabled: true
+    network_id: net:Mullvad
+    matching_target: INTERNET
+    kill_switch_enabled: true
+    target_devices: [{network_id: net:privacy, type: NETWORK}]
+  services-hetzner via zfix-wireguard:
+    enabled: true
+    network_id: net:zfix.org Wireguard
+    matching_target: INTERNET
+    kill_switch_enabled: true
+    target_devices: [{network_id: net:services-hetzner, type: NETWORK}]
+
+policies:
+  Allow Inbound zfix.org Wireguard:
+    action: ALLOW
+    enabled: true
+    protocol: all
+    source:
+      zone_id: zone:External
+      matching_target: IP
+      ips: [10.10.0.0/16]
+    destination:
+      zone_id: zone:Internal
+      matching_target: ANY

@@ -1,0 +1,38 @@
+# Who may talk to whom. Tiers decide the network a guest sits in and the default rules; flows are the direct
+# connections that skip Caddy. The Proxmox firewall generator writes <vmid>.fw from this file, and the flow report
+# compares a week of firewall logs against it. Tiers and zone rules: claude-cowork
+# 2026-12-31-network-segmentation/networks.md (Firewall).
+
+tiers:
+  management: [proxmox, proxmox-2, proxmox-4, openwrt]
+  edge: [caddy, caddy-zfix, mailcow, headscale]
+  platform: [dns, dns-proxy, pbs, komodo, komodo-marwang, tailscale-home-router, tailscale-zfix-router, netboot-xyz]
+  apps: [actualbudget, alpine, archlinux, audiobookshelf, evcc, gotenberg, grist, hassio, homer, immich, jellyfin,
+         mattermost, n8n, navidrome, outline, paperless, paperless-gpt, wealthfolio, jellyseerr, prowlarr,
+         qbittorrent, radarr, sonarr, unpackerr, forgejo, gitea-mirror, karakeep, keycloak, oauth2-proxy, tandoor]
+
+# Groups used in flows. `all` is every guest; `caddys` are the reverse proxies.
+groups:
+  caddys: [caddy, caddy-zfix]
+  arr: [jellyseerr, prowlarr, qbittorrent, radarr, sonarr, unpackerr]
+  nodes: [proxmox, proxmox-2, proxmox-4]
+
+# from, to, ports (tcp unless /udp). `upstreams` means the ports each Caddyfile proxies to on that guest.
+flows:
+  - {from: all, to: komodo, ports: [9428, 514, 514/udp], why: logs to VictoriaLogs}
+  - {from: all, to: [dns, dns-proxy], ports: [53, 53/udp], why: DNS}
+  - {from: komodo, to: all, ports: [checked], why: Gatus checks, ports from the Gatus config}
+  - {from: komodo, to: nodes, ports: [8006], why: Gatus checks the PVE UIs}
+  - {from: all, to: komodo, ports: [8085], why: heartbeats to Gatus}
+  - {from: caddys, to: all, ports: [upstreams], why: reverse proxy, ports from the Caddyfiles}
+  - {from: nodes, to: pbs, ports: [8007], why: backups}
+  - {from: nodes, to: zfix-nas, ports: [2049, 111, 111/udp], why: NFS over storage}
+  - {from: komodo-marwang, to: nodes, ports: [8006], why: update-dns reads the PVE API}
+  - {from: komodo-marwang, to: dns, ports: [3000], why: update-dns writes AdGuard rewrites}
+  - {from: [komodo, komodo-marwang], to: all, ports: [8120], why: Komodo cores to their agents}
+  - {from: n8n, to: gotenberg, ports: [3000]}
+  - {from: n8n, to: mattermost, ports: [8065]}
+  - {from: paperless-gpt, to: paperless, ports: [8000]}
+  - {from: arr, to: arr, ports: [5055, 8989, 7878, 9696, 5656, 8090], why: the arr chain}
+  - {from: hassio, to: devices, ports: [any], why: HA to its devices, with mDNS}
+  - {from: [tailscale-home-router, tailscale-zfix-router], to: all, ports: [any], why: tailnet, filtered by the Headscale ACL}

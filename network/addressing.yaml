@@ -1,0 +1,348 @@
+# Address plan, both sites. Generated 31 Dec 2026 from claude-cowork 2026-12-31-network-segmentation/addressing.csv
+# (live read of every guest that day); maintained here from now on. Rule: network N is 10.31.N.0/24 and
+# fd0d:2116:9c91:N::/64 (zfix: fd0d:2116:9c91:aN::/64); a host keeps its last octet in both; gateway .1, DNS .8.
+# ipv4_now is the address on 31 Dec 2026 where it differs from the target.
+
+networks:
+  Default:
+    site: home
+    vlan: '1 (untagged)'
+    ipv4: 10.31.1.0/24
+    ula: 'fd0d:2116:9c91:1::/64'
+    unifi_today: 'Default'
+    proxmox_today: 'vmbr0 untagged'
+    egress: home ISP
+  management:
+    site: home
+    vlan: 100
+    ipv4: 10.31.100.0/24
+    ula: 'fd0d:2116:9c91:100::/64'
+    unifi_today: 'admin'
+    proxmox_today: 'node bridge admin'
+    egress: home ISP
+  services:
+    site: home
+    vlan: 101
+    ipv4: 10.31.101.0/24
+    ula: 'fd0d:2116:9c91:101::/64'
+    unifi_today: 'services'
+    proxmox_today: 'services'
+    egress: home ISP
+  edge:
+    site: home
+    vlan: 102
+    ipv4: 10.31.102.0/24
+    ula: 'fd0d:2116:9c91:102::/64'
+    unifi_today: '(new; VLAN 102 is services-hetzner today)'
+    egress: home ISP
+  services-mullvad:
+    site: home
+    vlan: 103
+    ipv4: 10.31.103.0/24
+    unifi_today: 'privacy'
+    proxmox_today: 'privacy'
+    egress: Mullvad, kill switch
+  edge-hetzner:
+    site: home
+    vlan: 104
+    ipv4: 10.31.104.0/24
+    ula: 'fd0d:2116:9c91:104::/64'
+    unifi_today: 'services-hetzner (VLAN 102 today)'
+    proxmox_today: 'servhznr'
+    egress: zfix tunnel, kill switch
+  storage:
+    site: home
+    vlan: 106
+    ipv4: 10.31.106.0/24
+    unifi_today: '(new)'
+    proxmox_today: 'node bridge storage'
+    egress: none, no gateway
+  uplink@zfix:
+    site: zfix
+    vlan: 'htznr0'
+    ipv4: 10.31.200.0/24
+    ula: 'fd0d:2116:9c91:a200::/64'
+    proxmox_today: 'htznr0 (10.1.0.0/24 today)'
+    egress: Hetzner
+  services@zfix:
+    site: zfix
+    vlan: 'zfixnet0'
+    ipv4: 10.31.201.0/24
+    ula: 'fd0d:2116:9c91:a201::/64'
+    proxmox_today: 'zfixnet0 (10.10.1.0/24 today)'
+    egress: Hetzner
+  edge@zfix:
+    site: zfix
+    vlan: 'edge'
+    ipv4: 10.31.202.0/24
+    ula: 'fd0d:2116:9c91:a202::/64'
+    proxmox_today: '(new)'
+    egress: Hetzner
+
+hosts:
+  'PVE node proxmox':
+    node: proxmox
+    nics:
+      - {network: management, ipv4: 10.31.100.11, ula: 'fd0d:2116:9c91:100::11'}
+      - {network: storage, ipv4: 10.31.106.11}
+  'PVE node proxmox-2':
+    node: proxmox-2
+    nics:
+      - {network: management, ipv4: 10.31.100.12, ula: 'fd0d:2116:9c91:100::12'}
+      - {network: storage, ipv4: 10.31.106.12}
+  'PVE node proxmox-4':
+    node: proxmox-4
+    nics:
+      - {network: management, ipv4: 10.31.100.14, ula: 'fd0d:2116:9c91:100::14'}
+      - {network: storage, ipv4: 10.31.106.14}
+  'UniFi gateway':
+    nics:
+      - {network: Default, ipv4: 10.31.1.1, ula: 'fd0d:2116:9c91:1::1'}
+      - {network: management, ipv4: 10.31.100.1, ula: 'fd0d:2116:9c91:100::1'}
+      - {network: services, ipv4: 10.31.101.1, ula: 'fd0d:2116:9c91:101::1'}
+      - {network: edge-hetzner, ipv4: 10.31.104.1, ula: 'fd0d:2116:9c91:104::1'}
+      - {network: services-mullvad, ipv4: 10.31.103.1}
+      - {network: edge, ipv4: 10.31.102.1, ula: 'fd0d:2116:9c91:102::1'}
+  actualbudget:
+    vmid: 102
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.118, ula: 'fd0d:2116:9c91:101::118'}
+  alpine:
+    vmid: 100
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.187, ula: 'fd0d:2116:9c91:101::187'}
+  archlinux:
+    vmid: 123
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.102, ula: 'fd0d:2116:9c91:101::102'}
+  audiobookshelf:
+    vmid: 124
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.193, ula: 'fd0d:2116:9c91:101::193'}
+  caddy:
+    vmid: 125
+    node: proxmox-2
+    nics:
+      - {network: edge, ipv4: 10.31.102.20, ula: 'fd0d:2116:9c91:102::20', ipv4_now: 10.31.101.20}
+      - {network: Default, ipv4: 10.31.1.20, ula: 'fd0d:2116:9c91:1::20'}
+  dns:
+    vmid: 104
+    node: proxmox-2
+    nics:
+      - {network: Default, ipv4: 10.31.1.8, ula: 'fd0d:2116:9c91:1::8'}
+      - {network: services, ipv4: 10.31.101.8, ula: 'fd0d:2116:9c91:101::8'}
+      - {network: management, ipv4: 10.31.100.8, ula: 'fd0d:2116:9c91:100::8'}
+      - {network: edge, ipv4: 10.31.102.8, ula: 'fd0d:2116:9c91:102::8'}
+      - {network: edge-hetzner, ipv4: 10.31.104.8, ula: 'fd0d:2116:9c91:104::8'}
+      - {network: services-mullvad, ipv4: 10.31.103.8}
+  dns-proxy:
+    vmid: 127
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.9, ula: 'fd0d:2116:9c91:101::9'}
+  evcc:
+    vmid: 122
+    node: proxmox-4
+    nics:
+      - {network: services, ipv4: 10.31.101.188, ula: 'fd0d:2116:9c91:101::188'}
+  gotenberg:
+    vmid: 134
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.141, ula: 'fd0d:2116:9c91:101::141'}
+  grist:
+    vmid: 106
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.100, ula: 'fd0d:2116:9c91:101::100'}
+  'hassio (HA OS VM)':
+    vmid: 109
+    node: proxmox-4
+    nics:
+      - {network: services, ipv4: 10.31.101.5, ula: 'fd0d:2116:9c91:101::5'}
+      - {network: Default, ipv4: 10.31.1.171, ula: 'fd0d:2116:9c91:1::171'}
+  homer:
+    vmid: 119
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.114, ula: 'fd0d:2116:9c91:101::114'}
+  immich:
+    vmid: 121
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.173, ula: 'fd0d:2116:9c91:101::173'}
+  jellyfin:
+    vmid: 101
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.197, ula: 'fd0d:2116:9c91:101::197'}
+  jellyseerr:
+    vmid: 110
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.170}
+  komodo-marwang:
+    vmid: 131
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.194, ula: 'fd0d:2116:9c91:101::194'}
+  mailcow:
+    vmid: 107
+    node: proxmox-2
+    nics:
+      - {network: edge-hetzner, ipv4: 10.31.104.30, ula: 'fd0d:2116:9c91:104::30', ipv4_now: 10.31.102.30, public: '2a01:4f8:1c1b:5e4c:104::30'}
+  'markus-pc (desktop)':
+    nics:
+      - {network: Default, ipv4: 10.31.1.108, ula: 'fd0d:2116:9c91:1::108'}
+  mattermost:
+    vmid: 132
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.191, ula: 'fd0d:2116:9c91:101::191'}
+  n8n:
+    vmid: 126
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.143, ula: 'fd0d:2116:9c91:101::143'}
+  navidrome:
+    vmid: 135
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.111, ula: 'fd0d:2116:9c91:101::111'}
+  netboot-xyz:
+    vmid: 111
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.79, ula: 'fd0d:2116:9c91:101::79'}
+  outline:
+    vmid: 108
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.168, ula: 'fd0d:2116:9c91:101::168'}
+  paperless:
+    vmid: 117
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.151, ula: 'fd0d:2116:9c91:101::151'}
+  paperless-gpt:
+    vmid: 133
+    node: proxmox-2
+    nics:
+      - {network: services, ipv4: 10.31.101.124, ula: 'fd0d:2116:9c91:101::124'}
+  pbs:
+    vmid: 105
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.3, ula: 'fd0d:2116:9c91:101::3'}
+  prowlarr:
+    vmid: 114
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.123}
+  qbittorrent:
+    vmid: 130
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.176}
+  radarr:
+    vmid: 113
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.118}
+  'slzb-mr3u (Zigbee coordinator)':
+    nics:
+      - {network: services, ipv4: 10.31.101.34, ula: 'fd0d:2116:9c91:101::34'}
+  sonarr:
+    vmid: 112
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.173}
+  tailscale-home-router:
+    vmid: 118
+    node: proxmox-2
+    nics:
+      - {network: Default, ipv4: 10.31.1.160, ula: 'fd0d:2116:9c91:1::160'}
+  unpackerr:
+    vmid: 115
+    node: proxmox
+    nics:
+      - {network: services-mullvad, ipv4: 10.31.103.111}
+  wealthfolio:
+    vmid: 120
+    node: proxmox
+    nics:
+      - {network: services, ipv4: 10.31.101.184, ula: 'fd0d:2116:9c91:101::184'}
+  'zfix-nas (Synology), port 1 and port 2':
+    nics:
+      - {network: services, ipv4: 10.31.101.10, ula: 'fd0d:2116:9c91:101::10'}
+      - {network: storage, ipv4: 10.31.106.10}
+  caddy-zfix:
+    vmid: 115
+    node: zfix
+    nics:
+      - {network: edge@zfix, ipv4: 10.31.202.20, ula: 'fd0d:2116:9c91:a202::20', ipv4_now: 10.10.1.20, public: '2a01:4f8:1c1b:5e4c::20'}
+  forgejo:
+    vmid: 106
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.215, ula: 'fd0d:2116:9c91:a201::215', ipv4_now: 10.10.1.215, public: '2a01:4f8:1c1b:5e4c:201::215'}
+  gitea-mirror:
+    vmid: 105
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.226, ula: 'fd0d:2116:9c91:a201::226', ipv4_now: 10.10.1.226, public: '2a01:4f8:1c1b:5e4c:201::226'}
+  headscale:
+    vmid: 111
+    node: zfix
+    nics:
+      - {network: edge@zfix, ipv4: 10.31.202.240, ula: 'fd0d:2116:9c91:a202::240', ipv4_now: 10.10.1.240}
+  karakeep:
+    vmid: 114
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.201, ula: 'fd0d:2116:9c91:a201::201', ipv4_now: 10.10.1.201, public: '2a01:4f8:1c1b:5e4c:201::201'}
+  keycloak:
+    vmid: 101
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.40, ula: 'fd0d:2116:9c91:a201::40', ipv4_now: 10.10.1.40, public: '2a01:4f8:1c1b:5e4c:201::40'}
+  komodo:
+    vmid: 103
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.225, ula: 'fd0d:2116:9c91:a201::225', ipv4_now: 10.10.1.225, public: '2a01:4f8:1c1b:5e4c:201::225'}
+  'komodo-edge (Synapse, bridges, LiveKit)':
+    vmid: '300 (new)'
+    node: zfix
+    nics:
+      - {network: edge@zfix, ipv4: 10.31.202.225, ula: 'fd0d:2116:9c91:a202::225', public: '2a01:4f8:1c1b:5e4c::d4d'}
+  oauth2-proxy:
+    vmid: 104
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.224, ula: 'fd0d:2116:9c91:a201::224', ipv4_now: 10.10.1.224, public: '2a01:4f8:1c1b:5e4c:201::224'}
+  openwrt:
+    vmid: 100
+    node: zfix
+    nics:
+      - {network: uplink@zfix, ipv4: 10.31.200.2, ula: 'fd0d:2116:9c91:a200::2', ipv4_now: 10.1.0.2}
+      - {network: services@zfix, ipv4: 10.31.201.1, ula: 'fd0d:2116:9c91:a201::1', ipv4_now: 10.10.1.1, public: '2a01:4f8:1c1b:5e4c:201::1'}
+      - {network: edge@zfix, ipv4: 10.31.202.1, ula: 'fd0d:2116:9c91:a202::1', public: '2a01:4f8:1c1b:5e4c::1'}
+  tailscale-zfix-router:
+    vmid: 112
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.135, ula: 'fd0d:2116:9c91:a201::135', ipv4_now: 10.10.1.135, public: '2a01:4f8:1c1b:5e4c:201::135'}
+  tandoor:
+    vmid: 102
+    node: zfix
+    nics:
+      - {network: services@zfix, ipv4: 10.31.201.180, ula: 'fd0d:2116:9c91:a201::180', ipv4_now: 10.10.1.180, public: '2a01:4f8:1c1b:5e4c:201::180'}
+  'zfix host (public IPv4, NAT to OpenWrt)':
+    node: zfix
+    nics:
+      - {network: uplink@zfix, ipv4: 10.31.200.1, ula: 'fd0d:2116:9c91:a200::1', ipv4_now: 10.1.0.1}

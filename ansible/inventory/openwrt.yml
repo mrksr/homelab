@@ -1,0 +1,12 @@
+# OpenWrt on zfix (LXC 100), reached like the other guests: SSH to the zfix host, then pct exec. OpenWrt has no
+# Python, so plays use raw or the uci commands; gather_facts stays off. zfix.proxmox.yml filters this guest out.
+all:
+  children:
+    openwrt_routers:
+      hosts:
+        openwrt:
+          ansible_host: host.zfix.org
+          ansible_port: 222
+          ansible_user: root
+          ansible_connection: community.proxmox.proxmox_pct_remote
+          proxmox_vmid: 100

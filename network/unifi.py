@@ -67,13 +67,14 @@ V1 = "/proxy/network/api/s/default/"
 V2 = "/proxy/network/v2/api/site/default/"
 PATHS = {"networks": V1 + "rest/networkconf", "routes": V2 + "trafficroutes", "zones": V2 + "firewall/zone",
          "policies": V2 + "firewall-policies", "settings": V1 + "rest/setting", "wlans": V1 + "rest/wlanconf",
-         "devices": V1 + "stat/device", "clients": V1 + "stat/sta", "users": V1 + "rest/user", "portconf": V1 + "rest/portconf"}
+         "devices": V1 + "stat/device", "clients": V1 + "stat/sta", "users": V1 + "rest/user", "portconf": V1 + "rest/portconf", "staticroutes": V1 + "rest/routing"}
 
 
 KINDS = {  # unifi.yaml section: (list path, path for one object by id, name field); in order: zones name networks,
     "networks": (PATHS["networks"], PATHS["networks"] + "/{id}", "name"),  # policies name zones
     "zones": (PATHS["zones"], PATHS["zones"] + "/{id}", "name"),
     "routes": (PATHS["routes"], PATHS["routes"] + "/{id}", "description"),
+    "staticroutes": (PATHS["staticroutes"], PATHS["staticroutes"] + "/{id}", "name"),
     "policies": (PATHS["policies"], PATHS["policies"] + "/{id}", "name"),
     "clients": (PATHS["users"], PATHS["users"] + "/{id}", "mac"),
     "settings": (PATHS["settings"], PATHS["settings"] + "/{name}/{id}", "key"),  # existing groups only, never created

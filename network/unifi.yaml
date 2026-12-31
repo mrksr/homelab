@@ -120,6 +120,16 @@ routes:
       - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
     target_devices: [{network_id: net:services-mullvad, type: NETWORK}]
 
+# The router's own traffic ignores traffic routes; this sends its syslog (10.10.0.31 to VictoriaLogs) through the tunnel.
+staticroutes:
+  zfix via WireGuard:
+    enabled: true
+    type: static-route
+    static-route_type: interface-route
+    static-route_interface: 'net:zfix.org Wireguard'
+    static-route_network: 10.10.0.0/16
+    static-route_distance: 1
+
 zones:  # Internal is the clients zone (Default); networks move in a second apply, once the policies below exist
   Management: {network_ids: ['net:management']}
   Services: {network_ids: ['net:services', 'net:services-mullvad']}
@@ -431,3 +441,8 @@ settings:
     mode: all
     enabled_for: some
     enabled_for_network_ids: ['net:Default', 'net:services']
+  rsyslogd:  # router and devices log to VictoriaLogs on zfix (UDP 514)
+    enabled: true
+    this_controller: false
+    ip: 10.10.1.225
+    port: 514

@@ -49,7 +49,7 @@ def test_empty_env_values_count_as_unset():
                             "PVE_URL", "PVE_TOKEN_ID", "PVE_TOKEN_SECRET")}
     cfg = Config.from_env({**env, "GRACE_SECONDS": "", "INCLUDE_IPV6": " ", "VLAN_ORDER": ""})
     assert cfg.grace_seconds == 900 and cfg.include_ipv6 is True
-    assert cfg.vlan_order == ("services", "default", "admin", "services-hetzner", "privacy")
+    assert cfg.vlan_order == ("services", "default", "edge", "management", "admin", "edge-hetzner", "services-hetzner", "services-mullvad", "privacy")
 
 
 def test_heartbeat_posts_success_with_token(monkeypatch):

@@ -14,7 +14,8 @@ Every source claims names; when two claims want the same name, the better tier w
 Within the Unifi tiers, clients Unifi sees as active win over stored records.
 
 Several VLANs: a host with NICs in more than one VLAN gets the plain name on its best VLAN by
-VLAN_ORDER (services, default, admin, services-hetzner, privacy) and `<name>-<vlan>` on every other
+VLAN_ORDER (services, default, edge, management, edge-hetzner, services-mullvad; the names before
+the 31 Dec 2026 renaming, admin, services-hetzner, and privacy, rank next to their new ones) and `<name>-<vlan>` on every other
 one. A NIC's VLAN is the Unifi network whose subnet holds its IPv4 address. Single-NIC hosts never get
 a suffix. Hostnames and labels get suffixes; aliases are tied to one MAC and stay as they are.
 
@@ -79,7 +80,7 @@ class Config:
     unifi_site: str = "default"
     pve_verify_tls: bool = False
     pve_mac_prefixes: tuple[str, ...] = ("bc:24:11",)
-    vlan_order: tuple[str, ...] = ("services", "default", "admin", "services-hetzner", "privacy")
+    vlan_order: tuple[str, ...] = ("services", "default", "edge", "management", "admin", "edge-hetzner", "services-hetzner", "services-mullvad", "privacy")
     include_ipv6: bool = True
     grace_seconds: int = 900
     max_removals: int = 10
@@ -101,7 +102,7 @@ class Config:
             return env.get(key, str(default)).strip().lower() in ("1", "true", "yes", "on")
 
         vlan_order = tuple(norm_vlan(v) for v in
-                           env.get("VLAN_ORDER", "services,default,admin,services-hetzner,privacy").split(",") if v.strip())
+                           env.get("VLAN_ORDER", ",".join(Config.vlan_order)).split(",") if v.strip())
 
         return cls(
             domain=env["DOMAIN"].strip("."),

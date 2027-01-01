@@ -1,0 +1,25 @@
+# Komodo stack: keeps home.zfix.org's A and AAAA records at OVH up to date. Set the variables in the stack's
+# environment (see config.example.env); optional ones fall back to the defaults in dyndns.py.
+services:
+  dyndns:
+    build: .
+    restart: unless-stopped
+    environment:
+      - ZONE
+      - SUBDOMAIN
+      - TTL
+      - OVH_ENDPOINT
+      - OVH_APP_KEY
+      - OVH_APP_SECRET
+      - OVH_CONSUMER_KEY
+      - IPV4_URL
+      - PVE_URL
+      - PVE_TOKEN_ID
+      - PVE_TOKEN_SECRET
+      - PVE_VERIFY_TLS
+      - GUEST
+      - BRIDGE
+      - HOST
+      - INTERVAL
+      - HEARTBEAT_URL
+      - HEARTBEAT_TOKEN

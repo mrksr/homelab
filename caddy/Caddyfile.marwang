@@ -245,10 +245,9 @@ hassio.zfix.org hassio.h.zfix.org {
 	import default
 
 	reverse_proxy {
-		# NOTE(mrksr): Use IPv4 only due to trusted proxy list in hassio
-		dynamic a homeassistant.internal 8123 {
-			versions ipv4
-		}
+		# IPv4 and ULA only (update-dns keeps public IPv6 under homeassistant-all.internal); HA trusts both Caddys'
+		# ::20 ULAs and IPv4 addresses (trusted proxies in HA's network settings, 1 Jan 2027).
+		dynamic a homeassistant.internal 8123
 
 		import default_proxy_settings
 	}

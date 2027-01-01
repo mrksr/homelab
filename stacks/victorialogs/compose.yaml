@@ -7,9 +7,11 @@ services:
       - -retention.maxDiskSpaceUsageBytes=10GiB
       - -journald.streamFields=_HOSTNAME,_SYSTEMD_UNIT,CONTAINER_NAME
       - -syslog.listenAddr.tcp=:514
+      - -syslog.listenAddr.udp=:514
     ports:
       - 9428:9428
       - 514:514
+      - 514:514/udp
     volumes:
       - data:/data
     restart: unless-stopped

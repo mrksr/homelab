@@ -9,6 +9,7 @@
   hosts:
     - home_nodes
     - zfix_nodes
+  tags: [disk-space]
   roles:
     - btrfs-compression
 

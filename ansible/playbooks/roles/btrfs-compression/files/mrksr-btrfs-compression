@@ -1,12 +1,20 @@
 #!/bin/sh
+# Containers write in small blocks that btrfs stores uncompressed, whatever the compression property says,
+# so the images slowly lose their compression. Each week, recompress the one image whose last run lies
+# furthest back; a new image comes first.
 
 set -e
 
 DISK_LOCATION=/var/lib/pve/local-btrfs
+STATE=/var/lib/mrksr-btrfs-compression
+mkdir -p "$STATE"
 
-find "$DISK_LOCATION" -name '*.raw' ! -path '*vzdump*' | while read -r f; do
-  if [ "$(btrfs property get "$f" compression)" != "compression=zstd" ]; then
-    btrfs property set "$f" compression zstd
-    ionice -c3 nice -n19 btrfs filesystem defrag -czstd "$f"
-  fi
-done
+next=$(find "$DISK_LOCATION" -name '*.raw' ! -path '*vzdump*' | while read -r f; do
+  echo "$(stat -c %Y "$STATE/$(echo "$f" | tr / _)" 2>/dev/null || echo 0) $f"
+done | sort -n | head -1 | cut -d' ' -f2-)
+
+[ -n "$next" ] || exit 0
+btrfs property set "$next" compression zstd
+ionice -c3 nice -n19 btrfs filesystem defragment -czstd "$next"
+touch "$STATE/$(echo "$next" | tr / _)"
+logger -t mrksr-btrfs-compression "recompressed $next"

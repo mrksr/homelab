@@ -8,16 +8,16 @@
     "group:users": ["hannah@", "fnuecke@", "markus2@"],
   },
   "hosts": {
-    "caddy": "10.31.101.20/32",       // moves to 10.31.102.20 with the home edge VLAN
-    "caddy-next": "10.31.102.20/32",
+    "caddy": "10.31.101.20/32",
+    "caddy-edge": "10.31.102.20/32",
     "caddy-zfix": "10.31.202.20/32",
     // ULAs (1 Jan 2027): update-dns publishes them, and tailnet clients prefer them (RFC 6724)
     "caddy-ula": "fd0d:2116:9c91:101::20/128",
     "caddy-zfix-ula": "fd0d:2116:9c91:a202::20/128",
     "dns-proxy-ula": "fd0d:2116:9c91:101:be24:11ff:fe31:3a8/128",
     "jellyfin-ula": "fd0d:2116:9c91:101:be24:11ff:fea9:4b51/128",
-    "mailcow": "10.31.102.30/32",     // moves to 10.31.104.30
-    "mailcow-next": "10.31.104.30/32",
+    "hassio-ula": "fd0d:2116:9c91:101:2983:6f53:5a12:cb05/128",  // stable-privacy, stable while the prefix stays
+    "mailcow": "10.31.104.30/32",
     "dns-proxy": "10.31.101.9/32",
     "jellyfin": "10.31.101.197/32",
     "hassio": "10.31.101.5/32",
@@ -31,10 +31,10 @@
     {"action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"]},
     {"action": "accept", "src": ["group:users"], "dst": [
       "ts-dns:53", "ts-dns-proxy:53", "dns-proxy:53", "dns-proxy-ula:53",
-      "caddy:80,443", "caddy-next:80,443", "caddy-zfix:80,443", "caddy-ula:80,443", "caddy-zfix-ula:80,443",
-      "mailcow:443,465,587,993", "mailcow-next:443,465,587,993",
+      "caddy:80,443", "caddy-edge:80,443", "caddy-zfix:80,443", "caddy-ula:80,443", "caddy-zfix-ula:80,443",
+      "mailcow:443,465,587,993",
       "jellyfin:8096", "jellyfin-ula:8096", "ts-zetflix:8096",
-      "hassio:8123",
+      "hassio:8123", "hassio-ula:8123",
       "nas:445,5000,5001",
       "autogroup:internet:*",
     ]},

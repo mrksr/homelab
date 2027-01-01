@@ -377,12 +377,12 @@ photos.zfix.org {
 
 proxmox.zfix.org {
 	import auth_proxy
-	import simple_https 10.1.0.1:8006
+	import simple_https 10.31.200.1:8006
 }
 
 router.zfix.org {
 	import auth_proxy
-	import simple_https 10.10.1.1:443
+	import simple_https 10.31.201.1:443
 }
 
 rtc.zfix.org {

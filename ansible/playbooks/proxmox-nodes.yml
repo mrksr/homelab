@@ -47,6 +47,8 @@
 - name: Ship the journal to VictoriaLogs
   hosts:
     - home_nodes
+    - zfix_nodes
+  tags: [journal-upload]
   roles:
     - journal-upload
 

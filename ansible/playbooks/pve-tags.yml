@@ -1,7 +1,7 @@
-# Tags every guest of the home cluster with net-<network> (from its bridges) and role-<tier> (from
+# Tags every guest of the home cluster and zfix with net-<network> (from its bridges) and role-<tier> (from
 # network/policy.yaml), for the firewall generator and the flow report. Other tags stay.
 - name: Guest tags from bridges and policy.yaml
-  hosts: proxmox.internal
+  hosts: proxmox.internal:host.zfix.org
   gather_facts: false
   vars:
     policy: "{{ lookup('file', playbook_dir ~ '/../../network/policy.yaml') | from_yaml }}"

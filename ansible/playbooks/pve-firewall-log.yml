@@ -1,15 +1,17 @@
-# Proxmox firewall of the home cluster in logging-only mode: everything is accepted, and new incoming connections to
+# Proxmox firewall of the home cluster and zfix in logging-only mode: everything is accepted, and new incoming connections to
 # each guest are logged to /var/log/pve-firewall.log, which a small unit passes into the journal (and so VictoriaLogs).
 # Enforcement comes later from network/policy.yaml (claude-cowork 2026-12-31-network-segmentation; Markus, 31 Dec
-# 2026: log, do not enforce).
+# 2026: log, do not enforce). The router guest (tag openwrt) stays unfiltered: it carries every internet connection
+# of zfix, and its own firewall covers it.
 - name: Firewall files and NIC flags (cluster-wide, /etc/pve)
-  hosts: proxmox.internal
+  hosts: proxmox.internal:host.zfix.org
   gather_facts: false
   tasks:
     - name: List the guests
       ansible.builtin.command: pvesh get /cluster/resources --type vm --output-format json
       register: guests
       changed_when: false
+      check_mode: false
 
     - name: Guest firewall, accept all and log incoming
       # pmxcfs refuses Ansible's temp files, owners, and modes, so files in /etc/pve are written by the shell.
@@ -35,6 +37,7 @@
       register: written
       changed_when: "'WROTE' in written.stdout"
       loop: "{{ guests.stdout | from_json | rejectattr('template', 'equalto', 1) | list }}"
+      when: "'openwrt' not in (item.tags | default('')).split(';')"
       loop_control: {label: "{{ item.vmid }}"}
 
     - name: Firewall flag on every guest NIC
@@ -60,7 +63,7 @@
       changed_when: "'WROTE' in written.stdout"
 
 - name: Firewall log into the journal
-  hosts: home_nodes
+  hosts: home_nodes:host.zfix.org
   gather_facts: false
   tasks:
     - name: Unit that follows the firewall log

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# Sets firewall=1 on every NIC of every guest in the cluster that lacks it; prints one line per change and a count.
+# Sets firewall=1 on every NIC of every guest in the cluster that lacks it, except the router (tag openwrt); prints one
+# line per change and a count.
 import json, re, subprocess
 
 def pvesh(*a):
@@ -7,7 +8,7 @@ def pvesh(*a):
 
 changed = 0
 for g in json.loads(pvesh("get", "/cluster/resources", "--type", "vm")):
-    if g.get("template"):
+    if g.get("template") or "openwrt" in (g.get("tags") or "").split(";"):
         continue
     path = f"/nodes/{g['node']}/{g['type']}/{g['vmid']}/config"
     for key, val in json.loads(pvesh("get", path)).items():

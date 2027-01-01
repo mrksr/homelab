@@ -4,7 +4,7 @@
 import json, re, subprocess, sys
 
 BRIDGES = {"vmbr0": "default", "mgmt": "management", "services": "services", "mullvad": "services-mullvad",
-           "edge": "edge", "hetzner": "edge-hetzner"}
+           "edge": "edge", "hetzner": "edge-hetzner", "htznr0": "zfix-uplink"}
 tier_of = {g: t for t, guests in json.loads(sys.argv[1]).items() for g in guests}
 
 def pvesh(*a):

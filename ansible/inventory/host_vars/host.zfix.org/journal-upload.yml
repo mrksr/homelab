@@ -1,0 +1,2 @@
+# The zfix host resolves with Hetzner's DNS, which does not know .zfix; VictoriaLogs runs in komodo (LXC 103).
+journal_upload_url: http://10.31.201.225:9428/insert/journald

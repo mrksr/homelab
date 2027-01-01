@@ -157,6 +157,16 @@ zones:  # Internal is the clients zone (Default); networks move in a second appl
   Edge: {network_ids: ['net:edge', 'net:edge-hetzner']}
 
 policies:
+  Allow IPv6 web to Caddy:  # home.zfix.org AAAA names Caddy's edge address (Markus, 1 Jan 2027); by host part ::20 (SLAAC token), so prefix changes need no edit
+    action: ALLOW
+    enabled: true
+    protocol: tcp_udp
+    ip_version: IPV6
+    create_allow_respond: true
+    logging: true
+    schedule: {mode: ALWAYS}
+    source: {zone_id: 'zone:External', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
+    destination: {zone_id: 'zone:Edge', matching_target: IID, iid: '::20/::ffff:ffff:ffff:ffff', match_opposite_iid: false, port_matching_type: SPECIFIC, port: '80,443', match_opposite_ports: false}
   Allow zfix-nas  Drive Sync:  # two spaces, as UniFi named it; UniFi keeps the "(Return)" twin in step
     action: ALLOW
     enabled: true

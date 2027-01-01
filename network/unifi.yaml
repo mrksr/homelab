@@ -141,6 +141,13 @@ staticroutes:
     static-route_interface: 'net:zfix.org Wireguard'
     static-route_network: 10.31.192.0/18
     static-route_distance: 1
+  zfix IPv6 via WireGuard:  # UniFi applies traffic routes to IPv4 only (ip6tables has no rule for the v6 set, 1 Jan 2027)
+    enabled: true
+    type: static-route
+    static-route_type: interface-route
+    static-route_interface: 'net:zfix.org Wireguard'
+    static-route_network: 'fd0d:2116:9c91:a000::/52'
+    static-route_distance: 1
 
 # Inbound from the internet; a forward needs an allow policy from External (Drive Sync's is under policies).
 portforwards:

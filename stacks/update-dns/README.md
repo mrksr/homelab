@@ -28,7 +28,10 @@ Every source claims names; on a conflict the better tier wins:
   A NIC's VLAN is the Unifi network whose subnet holds its IPv4. Single-NIC hosts never get a suffix.
 - **Sticky hostnames:** the last hostname per guest and per MAC is kept in the state file, so a Unifi record without
   a hostname, or a guest agent that does not answer, does not lose the name.
-- **IPv6:** global addresses; a ULA only for a NIC without a global one.
+- **IPv6:** `<name>.internal` answers the IPv4 and the sites' own ULAs (`fd0d:2116:9c91::/48`), so a connection to
+  it stays inside the sites. `<name>-all.internal` also answers the public IPv6; it exists only for hosts that have
+  one and comes after any VLAN suffix (`komodo-edge-all.internal`). Other ULAs (Thread and the like) only for a NIC
+  without a global address.
 - Unifi records with a Proxmox MAC that belongs to no guest any more (deleted LXCs) are ignored.
 - Within the Unifi tiers, clients Unifi sees as active win over stored records.
 

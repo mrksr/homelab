@@ -83,7 +83,7 @@ def test_unknown_vlan_never_counts_as_second_vlan():
     assert vlan_suffixes(["default", ""], CFG.vlan_order) == {"default": ""}
     users = [{"mac": "aa:00:00:00:00:80", "hostname": "xps", "last_ip": "10.0.0.80"},
              {"mac": "aa:00:00:00:00:81", "hostname": "xps", "last_ipv6": ["2a02:db8::81"]}]  # no IPv4, VLAN unknown
-    assert build([], users).records == {"xps.internal": {"10.0.0.80", "2a02:db8::81"}}
+    assert build([], users).records == {"xps.internal": {"10.0.0.80"}, "xps-all.internal": {"10.0.0.80", "2a02:db8::81"}}
 
 
 def test_single_nic_never_gets_a_suffix():
@@ -131,9 +131,11 @@ def test_vm_hostname_label_and_alias():
     users = [{"mac": "bc:24:11:00:00:02", "hostname": "homeassistant", "name": "ha-alias"}]
     d = build([g], users)
     assert d.records == {
-        "homeassistant.internal": {"10.1.0.5", "2001:db8::5"},
+        "homeassistant.internal": {"10.1.0.5"},
+        "homeassistant-all.internal": {"10.1.0.5", "2001:db8::5"},
         "homeassistant-default.internal": {"10.0.0.171"},
-        "hassio.internal": {"10.1.0.5", "2001:db8::5"},
+        "hassio.internal": {"10.1.0.5"},
+        "hassio-all.internal": {"10.1.0.5", "2001:db8::5"},
         "hassio-default.internal": {"10.0.0.171"},
         "ha-alias.internal": {"10.0.0.171"},
     }
@@ -200,7 +202,7 @@ def test_proxmox_nodes_named_from_cluster_and_offline_node_protected():
     users = [{"mac": "bc:24:11:00:00:aa", "hostname": "pve1", "last_ip": "10.2.0.1"}]  # node bridge: Proxmox MAC
     d = build([], users, nodes=[Node("pve1", "10.4.0.1", True), Node("pve2", "10.4.0.2", False)])
     assert d.records == {"pve1.internal": {"10.4.0.1"}, "pve2.internal": {"10.4.0.2"}}
-    assert d.protected == {"pve2.internal"}
+    assert d.protected == {"pve2.internal", "pve2-all.internal"}
 
 
 # ------------------------------------------------------------------------------------ sticky names
@@ -255,7 +257,8 @@ def test_stopped_guest_name_enters_grace():
 def test_guest_ipv6_published_unless_disabled():
     g = lxc(7, "v6", [("net0", "bc:24:11:00:00:08", "services")],
             {"bc:24:11:00:00:08": ["10.1.0.8", "2001:db8::8", "fd00::8", "fd0d:2116:9c91:101::8", "fe80::8"]})
-    assert build([g]).records == {"v6.internal": {"10.1.0.8", "2001:db8::8", "fd0d:2116:9c91:101::8"}}
+    assert build([g]).records == {"v6.internal": {"10.1.0.8", "fd0d:2116:9c91:101::8"},
+                                  "v6-all.internal": {"10.1.0.8", "2001:db8::8", "fd0d:2116:9c91:101::8"}}
     cfg4 = Config(**{**CFG.__dict__, "include_ipv6": False})
     assert build([g], cfg=cfg4).records == {"v6.internal": {"10.1.0.8"}}
 
@@ -289,3 +292,19 @@ def test_ip_change_applies_immediately():
     d.add("svc.internal", {"10.0.0.9"}, "t")
     p = make_plan({"svc.internal": {"10.0.0.8"}}, d, {}, now=0, cfg=CFG)
     assert p.add == [("svc.internal", "10.0.0.9")] and p.remove == [("svc.internal", "10.0.0.8")]
+
+
+def test_all_name_after_vlan_suffix_and_only_with_public_ipv6():
+    g = lxc(300, "komodo", [("net0", "bc:24:11:00:00:30", "services"), ("net1", "bc:24:11:00:00:31", "vmbr0")],
+            {"bc:24:11:00:00:30": ["10.1.0.225", "fd0d:2116:9c91:101::225"],
+             "bc:24:11:00:00:31": ["10.0.0.225", "fd0d:2116:9c91:1::225", "2001:db8:2::225"]})
+    assert build([g]).records == {
+        "komodo.internal": {"10.1.0.225", "fd0d:2116:9c91:101::225"},
+        "komodo-default.internal": {"10.0.0.225", "fd0d:2116:9c91:1::225"},
+        "komodo-default-all.internal": {"10.0.0.225", "fd0d:2116:9c91:1::225", "2001:db8:2::225"},
+    }
+
+
+def test_only_public_ipv6_leaves_just_the_all_name():
+    users = [{"mac": "aa:00:00:00:00:90", "hostname": "phone", "last_ipv6": ["2a02:db8::90"]}]
+    assert build([], users).records == {"phone-all.internal": {"2a02:db8::90"}}

@@ -21,6 +21,9 @@ a suffix. Hostnames and labels get suffixes; aliases are tied to one MAC and sta
 
 IPs: Proxmox guests live from Proxmox (LXC /interfaces, VM guest agent), Unifi clients from the live
 station table, else the stored record. IPv6: global addresses and the sites' own ULAs; other ULAs only if there is no global one.
+Public IPv6 (1 Jan 2027, Markus): `<name>.internal` answers only IPv4 and ULAs, so a connection to it stays inside the
+sites; `<name>-all.internal` answers everything, the public IPv6 included. The `-all` name exists only for hosts with a
+public IPv6 and goes after any VLAN suffix (`komodo-edge-all`).
 Records with a Proxmox MAC that no longer belongs to any guest are ignored.
 
 Hostnames are sticky: the last hostname seen per guest and per MAC is kept in the state file, so a
@@ -188,6 +191,8 @@ def norm_mac(mac: str | None) -> str:
 
 
 ULA = ipaddress.ip_network("fc00::/7")
+# Suffix of the name that also answers the public IPv6 addresses (see the module docstring).
+ALL_SUFFIX = "-all"
 # The sites' own ULA /48 (home and zfix); reachable across the tunnel, so published next to global addresses.
 OWN_ULA = ipaddress.ip_network("fd0d:2116:9c91::/48")
 
@@ -438,7 +443,36 @@ def build_desired(guests: list[Guest], users: list[dict], active: list[dict], cf
             log.debug("%s: %s wins over %s", domain, TIER_NAMES[best], ", ".join(sorted({TIER_NAMES[c.tier] for c in losers})))
 
     log.debug("Unifi: %d unnamed clients, %d orphaned Proxmox MACs ignored", unnamed, orphans)
+    split_public(d)
     return d
+
+
+def is_public6(ip: str) -> bool:
+    return ":" in ip and ipaddress.ip_address(ip) not in ULA
+
+
+def all_name(domain: str) -> str:
+    """`host.internal` -> `host-all.internal`."""
+    label, _, rest = domain.partition(".")
+    return f"{label}{ALL_SUFFIX}.{rest}"
+
+
+def split_public(d: Desired) -> None:
+    """Move public IPv6 addresses from each name to its `-all` twin, which answers every address."""
+    for domain in [k for k, ips in d.records.items() if any(is_public6(ip) for ip in ips)]:
+        twin = all_name(domain)
+        if twin in d.records:
+            log.warning("%s exists as a name of its own; not adding public IPv6 of %s there", twin, domain)
+            continue
+        ips = d.records[domain]
+        d.records[twin] = set(ips)
+        d.sources[twin] = d.sources.get(domain, "") + " (all addresses)"
+        if domain in d.macs:
+            d.macs[twin] = d.macs[domain]
+        d.records[domain] = {ip for ip in ips if not is_public6(ip)}
+        if not d.records[domain]:
+            del d.records[domain]  # only public IPv6: the plain name would be empty
+    d.protected |= {all_name(p) for p in d.protected}
 
 
 # ---------------------------------------------------------------------------------------------- plan

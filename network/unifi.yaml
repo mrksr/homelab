@@ -46,6 +46,9 @@ networks:
     dhcpd_stop: 10.31.104.200
     dhcpd_dns_1: 10.31.104.8
     dhcpd_dns_2: ''
+    # No IPv6: UniFi writes no IPv6 policy-routing rule for the zfix route, even with a static ULA here (tested 1 Jan
+    # 2027: the IPv6 set filled, the PBR chain stayed empty, IPv6 from mailcow was dropped). Mail goes out over IPv4.
+    ipv6_interface_type: none
   edge:  # proxies reachable from outside: home Caddy (Markus, 31 Dec 2026)
     purpose: corporate
     networkgroup: LAN

@@ -415,16 +415,30 @@ tube.zfix.org {
 	redir https://tube.h.zfix.org{uri} permanent
 }
 
-# Seerr: the web UI needs a Keycloak login. /api is left to Seerr, which requires its own session or API key there.
+# /api is left to Seerr. /login goes to seerr-login.py; ?manual=1 is Seerr's own form.
 wantflix.zfix.org {
-	@sso not path /api/* /robots.txt
-	forward_auth @sso http://oauth2-proxy.zfix:4180 {
-		uri /oauth2/auth
+	route {
+		request_header -X-Auth-Request-Preferred-Username
 
-		@error status 401
-		handle_response @error {
-			redir * https://auth-proxy.zfix.org/oauth2/sign?rd={scheme}://{host}{uri}
+		@sso not path /api/* /robots.txt
+		forward_auth @sso http://oauth2-proxy.zfix:4180 {
+			uri /oauth2/auth
+			copy_headers X-Auth-Request-Preferred-Username
+
+			@error status 401
+			handle_response @error {
+				redir * https://auth-proxy.zfix.org/oauth2/sign?rd={scheme}://{host}{uri}
+			}
 		}
+	}
+
+	@login {
+		method GET
+		path /login
+		not query manual=1
+	}
+	handle @login {
+		reverse_proxy 127.0.0.1:6391
 	}
 
 	import simple jellyseerr.internal:5055

@@ -18,6 +18,10 @@ iface mgmt inet static
 	bridge-ports {{ node_nic }}.100
 	bridge-stp off
 	bridge-fd 0
+	# IPv6 by SLAAC with the IPv4 host part as token (::11): the node forwards, so RAs need accept-ra 2
+	accept-ra 2
+	autoconf 1
+	post-up ip token set ::{{ node_management_address.split('.')[-1] }} dev mgmt
 
 auto vmbr0
 iface vmbr0 inet manual

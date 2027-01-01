@@ -22,6 +22,8 @@ networks:
     ipv6_setting_preference: manual
     ipv6_ra_enabled: true
     ipv6_aliases: ['fd0d:2116:9c91:100::1/64']
+    ipv6_client_address_assignment: slaac  # dns takes ::8 by SLAAC token (Markus, 1 Jan 2027)
+    dhcpdv6_allow_slaac: true
     dhcpd_dns_1: 10.31.100.8
     dhcpd_dns_2: 10.31.101.9
     dhcpdv6_dns_auto: false

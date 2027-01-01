@@ -13,7 +13,7 @@ DynHost update on the NAS, which only sets the A record.
 Every 5 minutes it reads both records from OVH, writes only what differs (target or TTL 60), and refreshes the zone
 when it wrote something. More than one record of a type for the name stops the run. The AAAA is left alone when
 Caddy has no public IPv6; when one source fails, the other record is still updated and no heartbeat is sent. The
-AAAA only helps with the UniFi policy that lets IPv6 80 and 443 in to Caddy (`network/unifi.yaml`).
+AAAA only helps once UniFi lets IPv6 80 and 443 in to Caddy: a policy from External to zone Edge on interface identifier `::20` (to be created in the UniFi UI, then declared in `network/unifi.yaml`).
 
 ## Run
 

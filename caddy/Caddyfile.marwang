@@ -361,7 +361,8 @@ youtarr.h.zfix.org {
 	import simple youtarr.internal:3011
 }
 
-zetflix.h.zfix.org {
+# NOTE: Also serve zflx.org and zetflix.zfix.org for the intranet DNS rewrite
+zetflix.h.zfix.org zflx.org zetflix.zfix.org {
 	import intranet
 	import simple jellyfin.internal:8096
 }

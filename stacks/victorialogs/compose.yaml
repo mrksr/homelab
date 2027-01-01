@@ -8,6 +8,7 @@ services:
       - -journald.streamFields=_HOSTNAME,_SYSTEMD_UNIT,CONTAINER_NAME
       - -syslog.listenAddr.tcp=:514
       - -syslog.listenAddr.udp=:514
+      - -syslog.useLocalTimestamp.udp=true  # the UniFi router sends local time without a zone (CEF over RFC 3164)
     ports:
       - 9428:9428
       - 514:514

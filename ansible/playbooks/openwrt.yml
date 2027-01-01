@@ -1,0 +1,7 @@
+# OpenWrt on zfix, configured from the repo (role openwrt; settings in inventory/host_vars/host.zfix.org/).
+# openwrt_vmid picks the container; -e openwrt_push_all=true pushes every file even if unchanged on the host.
+- name: OpenWrt on zfix
+  hosts: host.zfix.org
+  gather_facts: false
+  roles:
+    - openwrt

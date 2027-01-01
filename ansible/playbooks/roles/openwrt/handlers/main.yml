@@ -1,0 +1,5 @@
+- name: Reload OpenWrt
+  ansible.builtin.command: >-
+    pct exec {{ openwrt_vmid }} -- sh -c '/etc/init.d/system reload; /etc/init.d/network reload; sleep 3;
+    /etc/init.d/firewall restart; /etc/init.d/odhcpd restart; /etc/init.d/dnsmasq restart; /etc/init.d/dropbear restart;
+    /etc/init.d/log restart'

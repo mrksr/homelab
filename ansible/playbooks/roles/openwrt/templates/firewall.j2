@@ -1,0 +1,160 @@
+# {{ ansible_managed }} (role openwrt). Internal zones allow each other for now, like the interim policies at home;
+# enforcement comes with the Proxmox firewall (claude-cowork 2026-12-31-network-segmentation).
+{% set edge_v6 = openwrt_public_prefix | regex_replace('::/64$', '') %}
+config defaults
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option synflood_protect '1'
+
+# NAT66 for edge-hetzner: /etc/nftables.d/nat66.nft, which fw4 includes by itself.
+{% for z in ['services', 'edge', 'marwang'] %}
+
+config zone
+	option name '{{ z }}'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	list network '{{ 'wrgrd' if z == 'marwang' else z }}'
+{% endfor %}
+
+config zone
+	option name 'wan'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option masq '1'
+	option mtu_fix '1'
+	list network 'wan'
+{% for a in ['services', 'edge', 'marwang'] %}{% for b in ['services', 'edge', 'marwang', 'wan'] %}{% if a != b %}
+
+config forwarding
+	option src '{{ a }}'
+	option dest '{{ b }}'
+{% endif %}{% endfor %}{% endfor %}
+
+config rule
+	option name 'Allow-WireGuard'
+	option src 'wan'
+	option proto 'udp'
+	option dest_port '51820'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-Ping'
+	option src 'wan'
+	option proto 'icmp'
+	option family 'ipv4'
+	list icmp_type 'echo-request'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-MLD'
+	option src 'wan'
+	option proto 'icmp'
+	option src_ip 'fe80::/10'
+	list icmp_type '130/0'
+	list icmp_type '131/0'
+	list icmp_type '132/0'
+	list icmp_type '143/0'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-ICMPv6-Input'
+	option src 'wan'
+	option proto 'icmp'
+	list icmp_type 'echo-request'
+	list icmp_type 'echo-reply'
+	list icmp_type 'destination-unreachable'
+	list icmp_type 'packet-too-big'
+	list icmp_type 'time-exceeded'
+	list icmp_type 'bad-header'
+	list icmp_type 'unknown-header-type'
+	list icmp_type 'router-solicitation'
+	list icmp_type 'neighbour-solicitation'
+	list icmp_type 'router-advertisement'
+	list icmp_type 'neighbour-advertisement'
+	option limit '1000/sec'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-ICMPv6-Forward'
+	option src 'wan'
+	option dest '*'
+	option proto 'icmp'
+	list icmp_type 'echo-request'
+	list icmp_type 'echo-reply'
+	list icmp_type 'destination-unreachable'
+	list icmp_type 'packet-too-big'
+	list icmp_type 'time-exceeded'
+	list icmp_type 'bad-header'
+	list icmp_type 'unknown-header-type'
+	option limit '1000/sec'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'caddy-zfix IPv6'
+	option src 'wan'
+	option dest 'edge'
+	option family 'ipv6'
+	list dest_ip '{{ edge_v6 }}{{ openwrt_caddy.v6_host }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option dest_port '{{ openwrt_caddy_ports | join(' ') }}'
+	option target 'ACCEPT'
+
+config rule
+	option name 'LiveKit media IPv6'
+	option src 'wan'
+	option dest 'edge'
+	option family 'ipv6'
+	list dest_ip '{{ edge_v6 }}{{ openwrt_livekit.v6_host }}'
+	list proto 'tcp'
+	list proto 'udp'
+	option dest_port '7881 7882'
+	option target 'ACCEPT'
+
+config rule
+	option name 'zfix host to Gatus and VictoriaLogs'
+	option src 'wan'
+	option src_ip '{{ zfix_uplink.net }}.{{ zfix_uplink.host }}'
+	option dest 'services'
+	option dest_ip '{{ openwrt_gatus }}'
+	option proto 'tcp'
+	option dest_port '8085 9428'
+	option target 'ACCEPT'
+{% for p in openwrt_caddy_ports %}
+
+config redirect
+	option name 'caddy-zfix {{ p }}'
+	option src 'wan'
+	option dest 'edge'
+	option target 'DNAT'
+	list proto {{ "'tcp'" if p == 22 else "'tcp'\n\tlist proto 'udp'" }}
+	option src_dport '{{ p }}'
+	option dest_ip '{{ openwrt_caddy.v4 }}'
+	option dest_port '{{ p }}'
+{% endfor %}
+
+config redirect
+	option name 'LiveKit media tcp'
+	option src 'wan'
+	option dest 'edge'
+	option target 'DNAT'
+	option proto 'tcp'
+	option src_dport '7881'
+	option dest_ip '{{ openwrt_livekit.v4 }}'
+	option dest_port '7881'
+
+config redirect
+	option name 'LiveKit media udp'
+	option src 'wan'
+	option dest 'edge'
+	option target 'DNAT'
+	option proto 'udp'
+	option src_dport '7882'
+	option dest_ip '{{ openwrt_livekit.v4 }}'
+	option dest_port '7882'

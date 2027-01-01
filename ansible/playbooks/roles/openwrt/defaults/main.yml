@@ -1,0 +1,9 @@
+openwrt_files:
+  - {src: network.j2, dest: /etc/config/network, perms: "0600", secret: true}
+  - {src: dhcp.j2, dest: /etc/config/dhcp}
+  - {src: firewall.j2, dest: /etc/config/firewall}
+  - {src: dropbear.j2, dest: /etc/config/dropbear}
+  - {src: system.j2, dest: /etc/config/system}
+  - {src: nat66.nft.j2, dest: /etc/nftables.d/nat66.nft}
+  - {src: dnsmasq.conf.j2, dest: /etc/dnsmasq.conf}
+  - {src: hosts.zfix.j2, dest: /etc/hosts.zfix}

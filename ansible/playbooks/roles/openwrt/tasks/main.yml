@@ -1,0 +1,27 @@
+# OpenWrt on zfix from the repo: renders the uci files and a few plain files on the zfix host, pushes them into the
+# container (OpenWrt has no Python), then reloads what changed. The container must be running.
+- name: Staging directory on the zfix host
+  ansible.builtin.file:
+    path: "/root/openwrt-{{ openwrt_vmid }}"
+    state: directory
+    mode: "0700"
+
+- name: Render the config files
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/root/openwrt-{{ openwrt_vmid }}/{{ item.src | regex_replace('\\.j2$', '') }}"
+    mode: "0600"
+  loop: "{{ openwrt_files }}"
+  loop_control: {label: "{{ item.dest }}"}
+  register: openwrt_rendered
+  no_log: "{{ item.secret | default(false) }}"
+  diff: "{{ not (item.secret | default(false)) }}"
+
+- name: Push changed files into the container
+  ansible.builtin.command: >-
+    pct push {{ openwrt_vmid }} /root/openwrt-{{ openwrt_vmid }}/{{ item.item.src | regex_replace('\.j2$', '') }}
+    {{ item.item.dest }} --perms {{ item.item.perms | default('0644') }}
+  loop: "{{ openwrt_rendered.results }}"
+  loop_control: {label: "{{ item.item.dest }}"}
+  when: item.changed or openwrt_push_all | default(false)
+  notify: Reload OpenWrt

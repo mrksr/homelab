@@ -1,0 +1,6 @@
+# {{ ansible_managed }} (role openwrt). Keys only, on the services side; Ansible uses pct, not SSH.
+config dropbear
+	option PasswordAuth 'off'
+	option RootPasswordAuth 'off'
+	option Port '22'
+	option Interface 'services'

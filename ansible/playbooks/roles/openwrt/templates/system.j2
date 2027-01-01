@@ -1,0 +1,15 @@
+# {{ ansible_managed }} (role openwrt)
+config system
+	option hostname 'openwrt'
+	option ttylogin '0'
+	option log_size '64'
+	option urandom_seed '0'
+	option zonename 'UTC'
+	option log_proto 'tcp'
+	option conloglevel '8'
+	option cronloglevel '5'
+	option log_ip '{{ openwrt_gatus }}'
+	option log_port '514'
+
+config timeserver 'ntp'
+	option enabled '0'

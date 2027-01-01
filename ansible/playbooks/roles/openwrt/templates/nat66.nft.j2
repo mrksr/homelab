@@ -1,0 +1,13 @@
+# {{ ansible_managed }} (role openwrt). fw4 includes every file in /etc/nftables.d/ inside its table inet fw4, so
+# these are plain chains. 1:1 prefix mapping (netmap) for edge-hetzner at home:
+# {{ zfix_ula }}:104::/80 <-> {{ openwrt_public_prefix | regex_replace('::/64$', '') }}:104::/80. Only host parts inside the /80 map,
+# so a guest there needs a token (mailcow ::30). Outbound only for now; inbound mail over IPv6 waits for SPF, PTR, AAAA.
+chain nat66_srcnat {
+	type nat hook postrouting priority srcnat - 1; policy accept;
+	oifname "wan" ip6 saddr {{ zfix_ula }}:104::/80 snat ip6 prefix to {{ openwrt_public_prefix | regex_replace('::/64$', '') }}:104::/80
+}
+
+chain nat66_dstnat {
+	type nat hook prerouting priority dstnat - 1; policy accept;
+	iifname "wan" ip6 daddr {{ openwrt_public_prefix | regex_replace('::/64$', '') }}:104::/80 dnat ip6 prefix to {{ zfix_ula }}:104::/80
+}

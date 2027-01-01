@@ -1,0 +1,5 @@
+# {{ ansible_managed }} (role openwrt). Guests with an IPv6 token; all others are named by dnsmasq's ra-names.
+{% set edge_v6 = openwrt_public_prefix | regex_replace('::/64$', '') %}
+{% for host, legs in openwrt_tokens.items() %}{% for net, tok in legs.items() %}
+{{ zfix_ula }}:a{{ zfix_networks[net].n }}{{ tok }} {{ host }} {{ host }}.zfix
+{% endfor %}{% endfor %}

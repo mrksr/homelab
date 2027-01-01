@@ -44,3 +44,27 @@
   handlers:
     - name: Apply SDN
       ansible.builtin.command: pvesh set /cluster/sdn
+
+# zfix: a simple zone (local bridges, no VLANs); VNets named after their networks (networks.md). zfixnet0 stays
+# until every guest has left it.
+- name: SDN VNets on zfix
+  hosts: host.zfix.org
+  gather_facts: false
+  vars:
+    sdn_zone: zfixnet
+    sdn_vnets: [services, edge]
+  tasks:
+    - name: Read the SDN config
+      ansible.builtin.command: cat /etc/pve/sdn/vnets.cfg
+      register: sdn_cfg
+      changed_when: false
+
+    - name: VNets
+      ansible.builtin.command: pvesh create /cluster/sdn/vnets --vnet {{ item }} --zone {{ sdn_zone }}
+      loop: "{{ sdn_vnets }}"
+      when: "('vnet: ' ~ item) not in sdn_cfg.stdout_lines"
+      notify: Apply SDN
+
+  handlers:
+    - name: Apply SDN
+      ansible.builtin.command: pvesh set /cluster/sdn

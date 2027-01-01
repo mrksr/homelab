@@ -1,0 +1,33 @@
+# zfix network (claude-cowork 2026-12-31-network-segmentation/networks.md), used by playbooks/openwrt.yml and
+# playbooks/zfix-host-network.yml. Network N is 10.31.N.0/24 and fd0d:2116:9c91:aN::/64.
+openwrt_vmid: 116
+openwrt_public_prefix: "2a01:4f8:1c1b:5e4c::/64"   # Hetzner's /64, routed to OpenWrt; SLAAC on edge only (Markus)
+
+zfix_uplink: {net: 10.31.200, host: 1, router: 2}  # htznr0 between the zfix host and OpenWrt
+zfix_networks:
+  services: {n: 201, bridge: services}
+  edge: {n: 202, bridge: edge, public: true}
+zfix_ula: "fd0d:2116:9c91"
+
+# Home ranges behind the tunnel: 10.31.0.0/16 without zfix's 10.31.192.0/18, and the home ULA /52.
+openwrt_home_v4: [10.31.0.0/17, 10.31.128.0/18]
+openwrt_home_v6: ["fd0d:2116:9c91::/52"]
+# Kept until the clean-up: the tunnel's inner addresses stay (UniFi's WireGuard client settings stay untouched).
+openwrt_tunnel: {v4: 10.10.0.1/24, peer_v4: 10.10.0.31/32, peer_v6: "fd10:31::/32"}
+openwrt_home_dns: 10.31.101.9   # dns-proxy at home answers .internal and h.zfix.org
+
+# Fixed leases only for critical guests (Markus, 31 Dec 2026); everything else by DHCP and hostname.
+openwrt_leases:
+  - {name: caddy-zfix, mac: "BC:24:11:3D:5C:8F", ip: 10.31.202.20}
+  - {name: komodo, mac: "BC:24:11:1F:85:7E", ip: 10.31.201.225}
+# IPv6 host part by SLAAC token (Markus, 1 Jan 2027); the .zfix AAAA records use it, or EUI-64 from the MAC.
+openwrt_tokens:
+  caddy-zfix: {edge: "::20"}
+  komodo: {edge: "::225"}
+
+openwrt_caddy: {v4: 10.31.202.20, v6_host: "::20"}
+openwrt_livekit: {v4: 10.31.202.225, v6_host: "::225"}
+openwrt_caddy_ports: [22, 25, 80, 110, 143, 443, 465, 587, 993, 995, 4190, 8448]
+openwrt_gatus: 10.31.201.225    # Gatus and VictoriaLogs on komodo
+# Names that zfix guests resolve to caddy-zfix (public sites served there).
+openwrt_caddy_domains: [zfix.org, mrksr.de, drksr.de, zflx.org]

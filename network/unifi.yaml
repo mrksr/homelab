@@ -96,6 +96,8 @@ routes:
     ip_ranges:
       - {ip_start: 10.10.0.0, ip_stop: 10.10.255.255, ip_version: v4}
       - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
+      - {ip_start: 10.31.192.0, ip_stop: 10.31.255.255, ip_version: v4}  # zfix from 1 Jan 2027
+      - {ip_start: 'fd0d:2116:9c91:a000::', ip_stop: 'fd0d:2116:9c91:afff:ffff:ffff:ffff:ffff', ip_version: v6}
   Privacy through Mullvad:
     enabled: true
     network_id: net:Mullvad
@@ -120,6 +122,7 @@ routes:
     ip_ranges:
       - {ip_start: 10.10.0.0, ip_stop: 10.10.255.255, ip_version: v4}
       - {ip_start: 10.1.0.0, ip_stop: 10.1.0.255, ip_version: v4}
+      - {ip_start: 10.31.192.0, ip_stop: 10.31.255.255, ip_version: v4}  # zfix from 1 Jan 2027
     target_devices: [{network_id: net:services-mullvad, type: NETWORK}]
 
 # The router's own traffic ignores traffic routes; this sends its syslog (10.10.0.31 to VictoriaLogs) through the tunnel.
@@ -130,6 +133,13 @@ staticroutes:
     static-route_type: interface-route
     static-route_interface: 'net:zfix.org Wireguard'
     static-route_network: 10.10.0.0/16
+    static-route_distance: 1
+  zfix via WireGuard (new ranges):  # zfix from 1 Jan 2027
+    enabled: true
+    type: static-route
+    static-route_type: interface-route
+    static-route_interface: 'net:zfix.org Wireguard'
+    static-route_network: 10.31.192.0/18
     static-route_distance: 1
 
 # Inbound from the internet; a forward needs an allow policy from External (Drive Sync's is under policies).
@@ -399,7 +409,7 @@ policies:
     match_ip_sec: false
     match_opposite_protocol: false
     schedule: {mode: ALWAYS}
-    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
+    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16, 10.31.192.0/18, 'fd0d:2116:9c91:a000::/52'], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
     destination: {zone_id: 'zone:Services', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
   Allow Inbound zfix.org Wireguard to Edge:
     action: ALLOW
@@ -413,7 +423,7 @@ policies:
     match_ip_sec: false
     match_opposite_protocol: false
     schedule: {mode: ALWAYS}
-    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
+    source: {zone_id: 'zone:External', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.10.0.0/16, 10.31.192.0/18, 'fd0d:2116:9c91:a000::/52'], port_matching_type: ANY, match_mac: false, match_opposite_ips: false, match_opposite_ports: false}
     destination: {zone_id: 'zone:Edge', matching_target: ANY, port_matching_type: ANY, match_opposite_ports: false}
   Allow Inbound zfix.org Wireguard:
     action: ALLOW
@@ -422,7 +432,7 @@ policies:
     source:
       zone_id: zone:External
       matching_target: IP
-      ips: [10.10.0.0/16]
+      ips: [10.10.0.0/16, 10.31.192.0/18]
     destination:  # every internal network except management; Gatus has its own rule below
       zone_id: zone:Internal
       matching_target: IP
@@ -447,7 +457,7 @@ policies:
       zone_id: zone:External
       matching_target: IP
       matching_target_type: SPECIFIC
-      ips: [10.10.1.225]
+      ips: [10.10.1.225, 10.31.201.225]
       port_matching_type: ANY
       match_mac: false
       match_opposite_ips: false

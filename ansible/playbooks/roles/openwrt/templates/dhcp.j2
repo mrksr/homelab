@@ -1,0 +1,71 @@
+# {{ ansible_managed }} (role openwrt)
+config dnsmasq
+	option domainneeded '1'
+	option localise_queries '1'
+	option rebind_protection '1'
+	option rebind_localhost '1'
+	option local '/zfix/'
+	option domain 'zfix'
+	option expandhosts '1'
+	option cachesize '1000'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option localservice '1'
+	option ednspacket_max '1232'
+	option dnsseccheckunsigned '0'
+	list notinterface 'wan'
+{% for name in zfix_networks %}
+	list interface '{{ name }}'
+{% endfor %}
+	list interface 'wrgrd'
+	list rebind_domain 'zfix'
+	list rebind_domain 'internal'
+	list rebind_domain 'h.zfix.org'
+	list server '/internal/{{ openwrt_home_dns }}'
+	list server '/h.zfix.org/{{ openwrt_home_dns }}'
+	# AAAA: dnsmasq's ra-names (in /etc/dnsmasq.conf) names SLAAC hosts from their DHCPv4 lease; token hosts here
+	list addnhosts '/etc/hosts.zfix'
+	list address '/router.zfix/10.31.{{ zfix_networks.services.n }}.1'
+	list address '/router.zfix/{{ zfix_ula }}:a{{ zfix_networks.services.n }}::1'
+	list address '/proxmox.zfix/{{ zfix_uplink.net }}.{{ zfix_uplink.host }}'
+{% for d in openwrt_caddy_domains %}
+	list address '/{{ d }}/*.{{ d }}/{{ openwrt_caddy.v4 }}'
+	list address '/{{ d }}/*.{{ d }}/{{ zfix_ula }}:a{{ zfix_networks.edge.n }}{{ openwrt_caddy.v6_host }}'
+{% endfor %}
+
+config odhcpd 'odhcpd'
+	option maindhcp '0'
+	option leasefile '/tmp/hosts/odhcpd'
+	option leasetrigger '/usr/sbin/odhcpd-update'
+	option loglevel '4'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+config dhcp 'wrgrd'
+	option interface 'wrgrd'
+	option ignore '1'
+{% for name, net in zfix_networks.items() %}
+
+# {{ name }}: IPv4 by DHCP; IPv6 by SLAAC from dnsmasq's router adverts (ra-names), so odhcpd stays off here
+config dhcp '{{ name }}'
+	option interface '{{ name }}'
+	option start '100'
+	option limit '150'
+	option leasetime '1h'
+	option dhcpv4 'server'
+	option dhcpv6 'disabled'
+	option ra 'disabled'
+	option ndp 'disabled'
+	list dhcp_option '6,10.31.{{ net.n }}.1'
+{% endfor %}
+{% for l in openwrt_leases %}
+
+config host
+	option name '{{ l.name }}'
+	list mac '{{ l.mac }}'
+	option ip '{{ l.ip }}'
+{% endfor %}

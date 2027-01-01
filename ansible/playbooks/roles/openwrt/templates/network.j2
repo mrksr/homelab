@@ -1,0 +1,59 @@
+# {{ ansible_managed }} (role openwrt, host_vars/host.zfix.org/openwrt.yml)
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+# No global ula_prefix: every network's ULA is set below, so OpenWrt hands out no extra one.
+
+# Uplink to the zfix host, which DNATs all but its own ports here and routes the public /64 to fe80::2.
+config interface 'wan'
+	option device 'wan'
+	option proto 'static'
+	list ipaddr '{{ zfix_uplink.net }}.{{ zfix_uplink.router }}/24'
+	option gateway '{{ zfix_uplink.net }}.{{ zfix_uplink.host }}'
+	list ip6addr 'fe80::2/64'
+	option ip6gw 'fe80::1'
+	option ip6prefix '{{ openwrt_public_prefix }}'
+	option peerdns '0'
+	list dns '9.9.9.9'
+	list dns '149.112.112.112'
+	list dns '2620:fe::fe'
+	list dns '2620:fe::9'
+{% for name, net in zfix_networks.items() %}
+
+config interface '{{ name }}'
+	option device '{{ name }}'
+	option proto 'static'
+	list ipaddr '10.31.{{ net.n }}.1/24'
+{% if name == 'services' %}
+	# old zfix range, until the clean-up
+	list ipaddr '10.10.1.1/24'
+{% endif %}
+	list ip6addr '{{ zfix_ula }}:a{{ net.n }}::1/64'
+{% if net.public | default(false) %}
+	option ip6assign '64'
+	option ip6hint '0'
+	list ip6class 'wan'
+{% endif %}
+{% endfor %}
+
+config interface 'wrgrd'
+	option proto 'wireguard'
+	option private_key '{{ openwrt_wg_private_key }}'
+	option listen_port '51820'
+	list addresses '{{ openwrt_tunnel.v4 }}'
+	list addresses 'fe80::1/64'
+
+config wireguard_wrgrd
+	option description 'Unify Marwang'
+	option public_key '{{ openwrt_wg_peer_public_key }}'
+	option preshared_key '{{ openwrt_wg_peer_psk }}'
+	option persistent_keepalive '25'
+	option route_allowed_ips '1'
+	list allowed_ips '{{ openwrt_tunnel.peer_v4 }}'
+	list allowed_ips '{{ openwrt_tunnel.peer_v6 }}'
+{% for r in openwrt_home_v4 + openwrt_home_v6 %}
+	list allowed_ips '{{ r }}'
+{% endfor %}

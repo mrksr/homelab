@@ -1,0 +1,10 @@
+# {{ ansible_managed }} (role openwrt). Read by OpenWrt's dnsmasq next to the uci config.
+# Router adverts with SLAAC for every prefix on the interface (ULA, and the public /64 on edge), DNS is the router.
+# ra-names: dnsmasq builds a dual-stack host's SLAAC address from its DHCPv4 lease (EUI-64), pings it, and adds the
+# AAAA, so new guests get names without any generated list (Markus, 1 Jan 2027: names must appear automatically).
+enable-ra
+ra-param=*,30,1800
+{% for name in zfix_networks %}
+dhcp-range=set:{{ name }}6,::,constructor:{{ name }},ra-names,slaac,64,1h
+{% endfor %}
+dhcp-option=option6:dns-server,[::]

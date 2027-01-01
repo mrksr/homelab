@@ -430,15 +430,13 @@ wantflix.zfix.org {
 				redir * https://auth-proxy.zfix.org/oauth2/sign?rd={scheme}://{host}{uri}
 			}
 		}
-	}
 
-	@login {
-		method GET
-		path /login
-		not query manual=1
-	}
-	handle @login {
-		reverse_proxy 127.0.0.1:6391
+		@login {
+			method GET
+			path /login
+			not query manual=1
+		}
+		reverse_proxy @login 127.0.0.1:6391
 	}
 
 	import simple jellyseerr.internal:5055

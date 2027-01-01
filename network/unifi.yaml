@@ -10,7 +10,9 @@ networks:
     dhcpdv6_allow_slaac: true
     dhcpd_dns_1: 10.31.1.8  # DNS: .8 and fe80::8 on every network with internet
     dhcpd_dns_2: 10.31.101.9
+    dhcpd_dns_3: ''  # never the router itself: it answers public names from upstream, past AdGuard's rewrites (1 Jan 2027)
     dhcpdv6_dns_1: fe80::8
+    dhcpdv6_dns_2: ''
   management:
     former_name: admin
     vlan: 100
@@ -26,6 +28,7 @@ networks:
     dhcpdv6_allow_slaac: true
     dhcpd_dns_1: 10.31.100.8
     dhcpd_dns_2: 10.31.101.9
+    dhcpd_dns_3: ''
     dhcpdv6_dns_auto: false
     dhcpdv6_dns_1: fe80::8
     dhcpdv6_dns_2: ''
@@ -37,7 +40,9 @@ networks:
     dhcpdv6_allow_slaac: true
     dhcpd_dns_1: 10.31.101.8
     dhcpd_dns_2: 10.31.101.9
+    dhcpd_dns_3: ''
     dhcpdv6_dns_1: fe80::8
+    dhcpdv6_dns_2: ''
   edge-hetzner:
     former_name: services-hetzner
     vlan: 104
@@ -86,9 +91,11 @@ networks:
     ip_subnet: 10.31.103.1/24
     dhcpd_dns_1: 10.31.103.8
     dhcpd_dns_2: 10.31.101.9
+    dhcpd_dns_3: ''
   test-2:
     vlan: 105
     ip_subnet: 10.31.105.1/24
+    dhcpd_dns_3: ''
 
 routes:
   zfix Upstream:

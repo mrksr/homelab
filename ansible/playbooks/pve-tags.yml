@@ -1,0 +1,16 @@
+# Tags every guest of the home cluster with net-<network> (from its bridges) and role-<tier> (from
+# network/policy.yaml), for the firewall generator and the flow report. Other tags stay.
+- name: Guest tags from bridges and policy.yaml
+  hosts: proxmox.internal
+  gather_facts: false
+  vars:
+    policy: "{{ lookup('file', playbook_dir ~ '/../../network/policy.yaml') | from_yaml }}"
+  tasks:
+    - name: Tags
+      ansible.builtin.script: files/pve-tags.py {{ policy.tiers | to_json | quote }}
+      args: {executable: python3}
+      register: tags
+      changed_when: "'CHANGED 0' not in tags.stdout"
+
+    - name: Changes
+      ansible.builtin.debug: {var: tags.stdout_lines}

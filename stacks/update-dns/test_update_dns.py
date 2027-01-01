@@ -254,8 +254,8 @@ def test_stopped_guest_name_enters_grace():
 
 def test_guest_ipv6_published_unless_disabled():
     g = lxc(7, "v6", [("net0", "bc:24:11:00:00:08", "services")],
-            {"bc:24:11:00:00:08": ["10.1.0.8", "2001:db8::8", "fd00::8", "fe80::8"]})
-    assert build([g]).records == {"v6.internal": {"10.1.0.8", "2001:db8::8"}}
+            {"bc:24:11:00:00:08": ["10.1.0.8", "2001:db8::8", "fd00::8", "fd0d:2116:9c91:101::8", "fe80::8"]})
+    assert build([g]).records == {"v6.internal": {"10.1.0.8", "2001:db8::8", "fd0d:2116:9c91:101::8"}}
     cfg4 = Config(**{**CFG.__dict__, "include_ipv6": False})
     assert build([g], cfg=cfg4).records == {"v6.internal": {"10.1.0.8"}}
 

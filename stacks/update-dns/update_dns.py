@@ -20,7 +20,7 @@ one. A NIC's VLAN is the Unifi network whose subnet holds its IPv4 address. Sing
 a suffix. Hostnames and labels get suffixes; aliases are tied to one MAC and stay as they are.
 
 IPs: Proxmox guests live from Proxmox (LXC /interfaces, VM guest agent), Unifi clients from the live
-station table, else the stored record. IPv6: global addresses; a ULA only if there is no global one.
+station table, else the stored record. IPv6: global addresses and the sites' own ULAs; other ULAs only if there is no global one.
 Records with a Proxmox MAC that no longer belongs to any guest are ignored.
 
 Hostnames are sticky: the last hostname seen per guest and per MAC is kept in the state file, so a
@@ -188,13 +188,15 @@ def norm_mac(mac: str | None) -> str:
 
 
 ULA = ipaddress.ip_network("fc00::/7")
+# The sites' own ULA /48 (home and zfix); reachable across the tunnel, so published next to global addresses.
+OWN_ULA = ipaddress.ip_network("fd0d:2116:9c91::/48")
 
 
 def usable_ips(addresses, include_ipv6: bool) -> set[str]:
     """Filter to addresses worth publishing: no loopback, link-local, or unparsable values.
 
-    IPv6: global addresses first, local (ULA) second. ULAs are only published for an interface or client
-    that has no global IPv6 address.
+    IPv6: global addresses and ULAs from the sites' own /48 (clients pick by source address, RFC 6724);
+    other ULAs (Thread border routers and the like) only for an interface or client with no global address.
     """
     out = set()
     for raw in addresses or []:
@@ -211,7 +213,8 @@ def usable_ips(addresses, include_ipv6: bool) -> set[str]:
             continue
         out.add(str(ip))
     if any(":" in a and ipaddress.ip_address(a) not in ULA for a in out):
-        out = {a for a in out if ":" not in a or ipaddress.ip_address(a) not in ULA}
+        out = {a for a in out if ":" not in a or ipaddress.ip_address(a) not in ULA
+               or ipaddress.ip_address(a) in OWN_ULA}
     return out
 
 

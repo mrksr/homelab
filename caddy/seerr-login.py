@@ -17,6 +17,7 @@ JELLYFIN_API_KEY comes from the environment, loaded by systemd from /etc/caddy/c
 import http.client
 import json
 import os
+import socket
 import sys
 from typing import Any
 import urllib.parse
@@ -27,8 +28,16 @@ JELLYFIN = ("jellyfin.internal", 8096)
 FALLBACK = "/login?manual=1"
 
 
+class IPv4Connection(http.client.HTTPConnection):
+    """jellyfin.internal also has AAAA records that time out from here (1 Jan 2027), and Python does not fall back."""
+
+    def connect(self):
+        addr = socket.getaddrinfo(self.host, self.port, socket.AF_INET, socket.SOCK_STREAM)[0][4]
+        self.sock = socket.create_connection(addr, self.timeout)
+
+
 def call(target, method, path, body=None, headers=None) -> tuple[http.client.HTTPResponse, Any]:
-    conn = http.client.HTTPConnection(*target, timeout=10)
+    conn = IPv4Connection(*target, timeout=10)
     try:
         conn.request(method, path, json.dumps(body) if body is not None else None,
                      {"Content-Type": "application/json", **(headers or {})})

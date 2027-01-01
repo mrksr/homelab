@@ -1,0 +1,15 @@
+# zfix host network: interfaces and the NAT in nftables. Writes the files; applying them is the switch (README), done
+# by hand with a rollback timer, because a mistake here cuts zfix off.
+- name: Network interfaces
+  ansible.builtin.template:
+    src: interfaces.j2
+    dest: "{{ zfix_host_network_dest | default('/etc') }}/network/interfaces"
+    mode: "0644"
+    backup: true
+
+- name: NAT rules
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: "{{ zfix_host_network_dest | default('/etc') }}/nftables.conf"
+    mode: "0755"
+    backup: true

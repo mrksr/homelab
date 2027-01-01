@@ -1,0 +1,6 @@
+# zfix host network (role zfix-host-network). -e zfix_host_network_dest=/root/next renders into a staging directory.
+- name: zfix host network
+  hosts: host.zfix.org
+  gather_facts: false
+  roles:
+    - zfix-host-network

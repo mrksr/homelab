@@ -1,0 +1,19 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }} (role zfix-host-network). Hetzner binds the one public IPv4 to this VM, so the host DNATs
+# everything except its own SSH (222) and Proxmox UI (8006) to OpenWrt and masquerades the uplink. Replies to the
+# host's own connections are not touched (NAT only acts on a connection's first packet). IPv6 is routed, not NATed.
+# Only this table is replaced, so other tables (the Proxmox firewall's, later) stay.
+table ip zfix_nat
+delete table ip zfix_nat
+
+table ip zfix_nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "enp1s0" tcp dport { 222, 8006 } accept
+		iifname "enp1s0" dnat to {{ zfix_uplink.net }}.{{ zfix_uplink.router }}
+	}
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "enp1s0" ip saddr {{ zfix_uplink.net }}.0/24 masquerade
+	}
+}

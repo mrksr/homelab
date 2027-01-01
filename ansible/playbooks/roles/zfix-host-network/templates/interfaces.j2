@@ -1,0 +1,38 @@
+# {{ ansible_managed }} (role zfix-host-network). The host is only an SSH failsafe: it hands every public port but 222
+# and 8006 to OpenWrt (/etc/nftables.conf) and routes the public /64 to it (Markus, 1 Jan 2027).
+### Hetzner Online GmbH installimage
+
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+iface lo inet6 loopback
+
+auto enp1s0
+iface enp1s0 inet static
+  address 116.203.50.240
+  netmask 255.255.255.255
+  gateway 172.31.1.1
+  pointopoint 172.31.1.1
+  dns-nameservers 185.12.64.1 185.12.64.2
+
+iface enp1s0 inet6 static
+  address 2a01:4f8:1c1b:5e4c:1::2/128
+  gateway fe80::1
+  dns-nameservers 2a01:4ff:ff00::add:1 2a01:4ff:ff00::add:2
+  up sysctl --system
+
+# Uplink to OpenWrt ({{ zfix_uplink.net }}.{{ zfix_uplink.router }}), which routes zfix's networks.
+auto htznr0
+iface htznr0 inet static
+  address {{ zfix_uplink.net }}.{{ zfix_uplink.host }}/24
+  bridge-ports none
+  bridge-stp off
+  bridge-fd 0
+  up ip route add 10.31.192.0/18 via {{ zfix_uplink.net }}.{{ zfix_uplink.router }}
+  # old zfix range, until the clean-up
+  up ip route add 10.10.1.0/24 via {{ zfix_uplink.net }}.{{ zfix_uplink.router }}
+
+iface htznr0 inet6 static
+  address fe80::1/64
+  up ip -6 route add {{ openwrt_public_prefix }} dev htznr0 via fe80::2 proto kernel metric 128

@@ -3,7 +3,7 @@
 Central log store on `zfix` (Komodo stack `victorialogs`, LXC 103 `komodo`), fed by `systemd-journal-upload` on the
 LXCs and Proxmox nodes (Ansible role `journal-upload`) and by Docker's `journald` log driver.
 
-- Syslog on port 514: TCP (OpenWrt) and UDP (the UniFi router at home, through the tunnel from 10.10.0.31).
+- Syslog on port 514: TCP (OpenWrt) and UDP (the UniFi router at home, through the tunnel from 10.31.250.31).
   The router sends CEF: `hostname:Marwang app_name:CEF`, content in `cef.*` fields, no `_msg`; UDP entries take the
   receive time, because the router's timestamps are local time without a zone.
 - Ingest: `http://komodo.zfix:9428/insert/journald`. Query: `/select/logsql/query?query=...`; web UI at `/select/vmui`.

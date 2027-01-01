@@ -30,8 +30,6 @@ iface htznr0 inet static
   bridge-stp off
   bridge-fd 0
   up ip route add 10.31.192.0/18 via {{ zfix_uplink.net }}.{{ zfix_uplink.router }}
-  # old zfix range, until the clean-up
-  up ip route add 10.10.1.0/24 via {{ zfix_uplink.net }}.{{ zfix_uplink.router }}
 
 iface htznr0 inet6 static
   address fe80::1/64

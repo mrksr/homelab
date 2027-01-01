@@ -130,12 +130,39 @@ staticroutes:
     static-route_network: 10.10.0.0/16
     static-route_distance: 1
 
+# Inbound from the internet; a forward needs an allow policy from External (Drive Sync's is under policies).
+portforwards:
+  Webserver:  # home Caddy on edge (Markus, 31 Dec 2026)
+    enabled: true
+    pfwd_interface: wan
+    proto: tcp_udp
+    dst_port: '80,443'
+    fwd: 10.31.102.20
+    fwd_port: '80,443'
+    log: true
+  zfix-nas Drive Sync:  # Synology Drive on the NAS
+    enabled: true
+    pfwd_interface: wan
+    proto: tcp_udp
+    dst_port: '6690'
+    fwd: 10.31.101.10
+    fwd_port: '6690'
+    log: false
+
 zones:  # Internal is the clients zone (Default); networks move in a second apply, once the policies below exist
   Management: {network_ids: ['net:management']}
   Services: {network_ids: ['net:services', 'net:services-mullvad']}
   Edge: {network_ids: ['net:edge', 'net:edge-hetzner']}
 
 policies:
+  Allow zfix-nas  Drive Sync:  # two spaces, as UniFi named it; UniFi keeps the "(Return)" twin in step
+    action: ALLOW
+    enabled: true
+    protocol: tcp_udp
+    ip_version: BOTH
+    create_allow_respond: true
+    source: {zone_id: 'zone:External', matching_target: ANY, port_matching_type: SPECIFIC, port: '6690'}
+    destination: {zone_id: 'zone:Services', matching_target: IP, matching_target_type: SPECIFIC, ips: [10.31.101.10], port_matching_type: SPECIFIC, port: '6690'}
   # Interim: everything that crossed zones before still passes, logged, until a week of logs sets the matrix
   # in claude-cowork 2026-12-31-network-segmentation/networks.md (Firewall). Markus, 31 Dec 2026.
   Interim allow Internal to Management:

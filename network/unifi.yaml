@@ -500,5 +500,5 @@ settings:
   rsyslogd:  # router and devices log to VictoriaLogs on zfix (UDP 514)
     enabled: true
     this_controller: false
-    ip: 10.10.1.225
+    ip: 10.31.201.225
     port: 514

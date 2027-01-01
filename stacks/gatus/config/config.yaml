@@ -385,7 +385,7 @@ endpoints:
       - type: mattermost
   - name: "Proxmox host"
     group: "Administration"
-    url: "https://10.1.0.1:8006"
+    url: "https://10.31.200.1:8006"
     interval: 60s
     client:
       insecure: true
@@ -638,7 +638,7 @@ external-endpoints:
     alerts:
       - type: mattermost
         failure-threshold: 2
-  # zfix-proxmox posts to 10.10.1.225 directly (host route via OpenWrt, firewall rule from 10.1.0.1 only).
+  # zfix-proxmox posts to komodo on 10.31.201.225 directly (route via OpenWrt on the uplink).
   - name: backup-zfix-proxmox
     group: heartbeats
     token: "${HEARTBEAT_TOKEN}"

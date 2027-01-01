@@ -23,7 +23,7 @@ openwrt_leases:
 # IPv6 host part by SLAAC token (Markus, 1 Jan 2027); the .zfix AAAA records use it, or EUI-64 from the MAC.
 openwrt_tokens:
   caddy-zfix: {edge: "::20"}
-  komodo: {edge: "::225"}
+  komodo: {services: "::225"}  # the name points at services; the edge leg also has ::225 (LiveKit)
 
 openwrt_caddy: {v4: 10.31.202.20, v6_host: "::20"}
 openwrt_livekit: {v4: 10.31.202.225, v6_host: "::225"}

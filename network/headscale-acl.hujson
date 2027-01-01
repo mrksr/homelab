@@ -10,7 +10,7 @@
   "hosts": {
     "caddy": "10.31.101.20/32",       // moves to 10.31.102.20 with the home edge VLAN
     "caddy-next": "10.31.102.20/32",
-    "caddy-zfix": "10.10.1.20/32",
+    "caddy-zfix": "10.31.202.20/32",
     "mailcow": "10.31.102.30/32",     // moves to 10.31.104.30
     "mailcow-next": "10.31.104.30/32",
     "dns-proxy": "10.31.101.9/32",

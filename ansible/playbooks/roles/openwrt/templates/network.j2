@@ -43,7 +43,9 @@ config interface 'wrgrd'
 	option proto 'wireguard'
 	option private_key '{{ openwrt_wg_private_key }}'
 	option listen_port '51820'
-	list addresses '{{ openwrt_tunnel.v4 }}'
+{% for a in openwrt_tunnel.addresses %}
+	list addresses '{{ a }}'
+{% endfor %}
 	list addresses 'fe80::1/64'
 
 config wireguard_wrgrd
@@ -52,8 +54,9 @@ config wireguard_wrgrd
 	option preshared_key '{{ openwrt_wg_peer_psk }}'
 	option persistent_keepalive '25'
 	option route_allowed_ips '1'
-	list allowed_ips '{{ openwrt_tunnel.peer_v4 }}'
-	list allowed_ips '{{ openwrt_tunnel.peer_v6 }}'
+{% for a in openwrt_tunnel.peers %}
+	list allowed_ips '{{ a }}'
+{% endfor %}
 {% for r in openwrt_home_v4 + openwrt_home_v6 %}
 	list allowed_ips '{{ r }}'
 {% endfor %}

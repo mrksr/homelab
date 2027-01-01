@@ -1,0 +1,14 @@
+[Unit]
+Description=Sign Keycloak users into Seerr through Jellyfin Quick Connect for Caddy (caddy/seerr-login.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/caddy/caddy.env
+ExecStart=/usr/bin/python3 /homelab/caddy/seerr-login.py
+DynamicUser=yes
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

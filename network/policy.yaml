@@ -5,7 +5,7 @@
 
 tiers:
   management: [proxmox, proxmox-2, proxmox-4, openwrt]
-  edge: [caddy, caddy-zfix, mailcow, headscale]
+  edge: [caddy, caddy-zfix, mailcow, headscale, komodo-edge]
   platform: [dns, dns-proxy, pbs, komodo, komodo-marwang, tailscale-home-router, tailscale-zfix-router, netboot-xyz]
   apps: [actualbudget, alpine, archlinux, audiobookshelf, evcc, gotenberg, grist, hassio, homer, immich, jellyfin,
          mattermost, n8n, navidrome, outline, paperless, paperless-gpt, wealthfolio, jellyseerr, prowlarr,
@@ -30,6 +30,7 @@ flows:
   - {from: komodo-marwang, to: nodes, ports: [8006], why: update-dns reads the PVE API}
   - {from: komodo-marwang, to: dns, ports: [3000], why: update-dns writes AdGuard rewrites}
   - {from: [komodo, komodo-marwang], to: all, ports: [8120], why: Komodo cores to their agents}
+  - {from: komodo-edge, to: komodo, ports: [9120], why: outbound periphery to the zfix core (step 10)}
   - {from: n8n, to: gotenberg, ports: [3000]}
   - {from: n8n, to: mattermost, ports: [8065]}
   - {from: paperless-gpt, to: paperless, ports: [8000]}

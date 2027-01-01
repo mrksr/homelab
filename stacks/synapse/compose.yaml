@@ -104,7 +104,8 @@ services:
     image: docker.io/livekit/livekit-server:latest
     restart: unless-stopped
     # Host networking for IPv6: LiveKit offers clients the addresses on its own interfaces,
-    # and node_ip maps IPv4 only. IPv6 is routed without NAT, so LiveKit must see ::d4d itself.
+    # and node_ip maps IPv4 only. IPv6 is routed without NAT, so LiveKit must see its public ::225 itself:
+    # the stack runs on komodo-edge (LXC 300 on zfix edge), whose eth0 has 2a01:4f8:1c1b:5e4c::225 by token.
     # Ports: 7880 signalling (via Caddy), 7881/tcp and 7882/udp media (forwarded on OpenWrt).
     network_mode: host
     command: --key-file /secrets/livekit.keys

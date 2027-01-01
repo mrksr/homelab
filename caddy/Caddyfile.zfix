@@ -323,7 +323,7 @@ mail.zfix.org mail.mrksr.de mail.drksr.de autodiscover.zfix.org autoconfig.zfix.
 }
 
 mas.zfix.org {
-	import simple komodo.zfix:8080
+	import simple komodo-edge.zfix:8080
 }
 
 mattermost.zfix.org {
@@ -390,12 +390,12 @@ rtc.zfix.org {
 
 	# MatrixRTC token service, for older clients; current ones go through Synapse (MSC4512)
 	handle_path /livekit/jwt/* {
-		reverse_proxy http://komodo.zfix:8081
+		reverse_proxy http://komodo-edge.zfix:8081
 	}
 
 	# LiveKit SFU websocket
 	handle {
-		reverse_proxy http://komodo.zfix:7880
+		reverse_proxy http://komodo-edge.zfix:7880
 	}
 }
 
@@ -458,26 +458,26 @@ zfix.org drksr.de www.zfix.org www.drksr.de {
 	}
 
 	handle /_synapse/* {
-		reverse_proxy http://komodo.zfix:8008 {
+		reverse_proxy http://komodo-edge.zfix:8008 {
 			import default_proxy_settings
 		}
 	}
 
 	@matrix_legacy_client path_regexp ^/_matrix/client/(.*)/(login|logout|refresh)
 	handle @matrix_legacy_client {
-		reverse_proxy http://komodo.zfix:8080 {
+		reverse_proxy http://komodo-edge.zfix:8080 {
 			import default_proxy_settings
 		}
 	}
 
 	handle /_matrix/* {
-		reverse_proxy http://komodo.zfix:8008 {
+		reverse_proxy http://komodo-edge.zfix:8008 {
 			import default_proxy_settings
 		}
 	}
 
 	handle /.well-known/matrix/* {
-		reverse_proxy http://komodo.zfix:8008 {
+		reverse_proxy http://komodo-edge.zfix:8008 {
 			import default_proxy_settings
 		}
 	}

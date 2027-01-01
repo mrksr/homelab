@@ -588,6 +588,16 @@ external-endpoints:
       - type: mattermost
         # One failure per missed 10 minute window, so 3 is 30 minutes.
         failure-threshold: 3
+  # dyndns on komodo-marwang (home.zfix.org A and AAAA at OVH) posts after each successful 5 minute run.
+  - name: dyndns
+    group: heartbeats
+    token: "${HEARTBEAT_TOKEN}"
+    heartbeat:
+      interval: 10m
+    alerts:
+      - type: mattermost
+        # One failure per missed 10 minute window, so 3 is 30 minutes.
+        failure-threshold: 3
   # unifi-backup on komodo-marwang posts success=true or false after each 3 h run.
   # One failure per failed run or missed 4 h window; alert after 2 in a row.
   - name: unifi-backup
